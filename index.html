@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>M* (M-star): A Modular, Extensible Serving System for Multimodal Models</title>
 <meta name="google-site-verification" content="Ym7WaMQx-4UrRha-HpIzbS3jEtvssnB0jWCc_DR_ZJc" />
-<meta name="description" content="M* (M-star) is a universal serving system for composite, any-to-any multimodal models. Models are dataflow graphs; requests are Walks. One runtime serves image, audio, video, and robot-action models at or above the performance of specialized engines." />
+<meta name="description" content="M* (M-star) serves multimodal models as graphs of their parts, so one runtime serves text, speech, image, video and robot-action models." />
 <link rel="canonical" href="https://m-star.org/" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
@@ -58,13 +58,9 @@
     <div class="hero-grid">
       <div>
         <h1>M*<sup class="tm">&trade;</sup> (M-star): A Modular, Extensible Serving System for Multimodal Models</h1>
-        <p class="lead">Today's models no longer fit the mold of autoregressive token generation, but the
-          systems supporting LLM inference have not kept up. These models have composite architectures best
-          captured by dataflow <strong>graphs</strong>. Requests are just <strong>walks</strong> on these
-          graphs. M* is designed to fit this paradigm and maximize flexibility and performance for current
-          and future composite models. In our tests, M* achieves nearly <strong>2.7&#215;</strong> higher
-          throughput vs. vLLM-Omni and <strong>4&#215;</strong> higher throughput vs. SGLang-Omni while
-          maintaining a lower RTF than both on the Qwen3-Omni TTS workload.</p>
+        <p class="lead">Multimodal models are built from parts: encoders, language backbones, diffusion
+          loops and audio codecs. M* represents each model as a graph of those parts and each request as a
+          walk over it, so one runtime serves text, speech, image, video and robot-action models.</p>
         <div class="btnrow">
           <a class="btn btn-primary" href="https://arxiv.org/abs/2606.12688">Read the paper <span class="tag">arXiv</span></a>
           <a class="btn btn-ghost" href="https://github.com/mstar-project/mstar">Code <span class="tag">GitHub</span></a>
@@ -104,62 +100,27 @@
   </div>
 </section>
 
-<!-- ===================== explore (one card per tab) ===================== -->
 <main>
 
-<section class="section-pad" id="explore">
-  <div class="wrap reveal">
-    <h2 style="margin-top:0">Explore M*</h2>
-    <ul class="cards">
-      <li><a class="cardlink" href="https://docs.m-star.org/">
-        <h3>Docs</h3>
-        <p>Install M*, point it at a model with a placement config, and serve it in one command.</p>
-        <span class="more">Read the docs &rarr;</span></a></li>
-      <li><a class="cardlink" href="/blog/">
-        <h3>Blog</h3>
-        <p>Start with the launch post: why composite models need a new kind of serving system, and how the
-          Walk Graph works.</p>
-        <span class="more">Read the blog &rarr;</span></a></li>
-      <li><a class="cardlink" href="/models/">
-        <h3>Models</h3>
-        <p>BAGEL, Qwen3-Omni, Orpheus, V-JEPA&nbsp;2, and &#960;0.5: the model families M* serves, with
-          benchmarks.</p>
-        <span class="more">See the models &rarr;</span></a></li>
-      <li><a class="cardlink" href="/community/">
-        <h3>Community</h3>
-        <p>Find the code, report issues, request a model, and get involved.</p>
-        <span class="more">Join the community &rarr;</span></a></li>
-    </ul>
-  </div>
-</section>
-
-<hr class="divider" />
-
-<!-- §8 get the code -->
 <section class="section-pad" id="start">
   <div class="wrap narrow reveal">
-    <h2>Get the code</h2>
-    <p><strong>Try it:</strong> <code>pip install mstar-ai</code>, point it at a model with a placement config, and serve in one
-      command (see the <a href="https://docs.m-star.org/quickstart">quickstart</a>). The import package and the CLI are called
-      <code>mstar</code>. We'd love your feedback: open a
-      <a href="https://github.com/mstar-project/mstar/issues">GitHub issue</a>, or email
-      <a href="mailto:info@m-star.org">info@m-star.org</a>. If there's a model you'd like to
-      see supported, tell us.</p>
-    <p>M* is open source. If you build on this work, please cite it:</p>
-
-    <div class="btnrow">
-      <a class="btn btn-primary" href="https://arxiv.org/abs/2606.12688">Read the paper <span class="tag">arXiv</span></a>
-      <a class="btn btn-ghost" href="https://github.com/mstar-project/mstar">Code <span class="tag">GitHub</span></a>
-      <a class="btn btn-ghost" href="https://pypi.org/project/mstar-ai/">Install <span class="tag">PyPI</span></a>
-      <a class="btn btn-ghost" href="https://docs.m-star.org/">Docs <span class="tag">guide</span></a>
-    </div>
+    <h2>Get started</h2>
+    <p>Install M* with the extra for your model, then serve it:</p>
+<pre><code>uv pip install --torch-backend=auto 'mstar-ai[bagel]'
+mstar serve bagel --host 127.0.0.1 --gpus 0</code></pre>
+    <p>The <a href="https://docs.m-star.org/quickstart">quickstart</a> sends it a first request, and the
+      <a href="https://docs.m-star.org/models">supported models</a> page has the command for every model.
+      Questions and model requests go to <a href="https://github.com/mstar-project/mstar/issues">GitHub issues</a>
+      or <a href="https://discord.gg/9J2NgcHGPq">Discord</a>.</p>
 
     <h3>Cite</h3>
-<pre>@article{mstar2026,
+    <p>If you build on M*, please cite the <a href="https://arxiv.org/abs/2606.12688">paper</a>:</p>
+<pre class="cite">@article{mstar2026,
   title     = {M*: A Modular, Extensible, Serving System for Multimodal Models},
-  author    = {Atindra Jha and Naomi Sagan and Keisuke Kamahori and Irmak Sivgin and
-               Rohan Sanda and Steven Gao and Mark Horowitz and Luke Zettlemoyer and
-               Olivia Hsu and Jure Leskovec and Baris Kasikci and Stephanie Wang},
+  author    = {Atindra Jha and Naomi Sagan and Keisuke Kamahori and
+               Irmak Sivgin and Rohan Sanda and Steven Gao and
+               Mark Horowitz and Luke Zettlemoyer and Olivia Hsu and
+               Jure Leskovec and Baris Kasikci and Stephanie Wang},
   year      = {2026},
   eprint    = {2606.12688},
   archivePrefix = {arXiv},
