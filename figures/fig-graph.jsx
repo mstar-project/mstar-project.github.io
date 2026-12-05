@@ -82,9 +82,10 @@ const Arrow = () => (
   </svg>
 );
 
-// One beat per walk, then two quiet beats so the last flash fades before the next request.
-const STEP_MS = 900;
-const QUIET = 2;
+// One beat per walk, then a quiet beat before the next request. A flash (1.5 s in
+// figures.css) ends inside its beat, so changing beats never cuts one short.
+const STEP_MS = 1800;
+const QUIET = 1;
 const BEATS = REQUESTS.map((r) => r.walks.length + QUIET);
 const CYCLE = BEATS.reduce((a, b) => a + b, 0);
 const startOf = (i) => BEATS.slice(0, i).reduce((a, b) => a + b, 0);
@@ -121,7 +122,7 @@ export const GraphFigure = ({ model, caption, animate = false }) => {
   const pulseClass = tick % 2 ? "mfig-pulse-b" : "mfig-pulse-a";
   const part = (id) => ({
     className: lit.has(id) ? pulseClass : undefined,
-    style: { opacity: on.has(id) ? 1 : 0.22, transition: "opacity .35s ease" },
+    style: { opacity: on.has(id) ? 1 : 0.22, transition: "opacity .6s ease" },
   });
 
   const FORK = 130;   // where the image input splits towards the two encoders
@@ -194,32 +195,45 @@ export const GraphFigure = ({ model, caption, animate = false }) => {
             <Label x={C2} y={DEC_Y + BH + 38}>image</Label>
           </g>
         </svg>
-        <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 8, marginTop: 10 }}>
-          {req.walks.map((w, k) => [
-            k > 0 && <div key={"a" + k} style={{ marginTop: PILL / 2 - 5 }}><Arrow /></div>,
-            <div key={w.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
-              <span
-                className={walk === w ? pulseClass : undefined}
-                style={{
-                  "--pill-c": w.loop ? "var(--fig-wire)" : "var(--fig-llm)",
-                  display: "flex",
-                  alignItems: "center",
-                  height: PILL,
-                  boxSizing: "border-box",
-                  padding: "0 8px",
-                  borderRadius: 6,
-                  border: `1px ${w.loop ? "dashed" : "solid"} var(--pill-c)`,
-                  background: "var(--fig-llm-tint)",
-                  fontFamily: MONO,
-                  fontSize: 12,
-                  whiteSpace: "nowrap",
-                }}
-              >
-                {w.name}
-              </span>
-              {w.loop && <span className="mfig-wire" style={{ fontSize: 11.5, whiteSpace: "nowrap" }}>loops {w.loop}</span>}
-            </div>,
-          ])}
+        {/* Both requests' pills share one grid cell, so switching doesn't move the page. The old
+            row fades out before the new one fades in, so their pills never overlap. */}
+        <div style={{ display: "grid", marginTop: 10 }}>
+          {REQUESTS.map((r, i) => (
+            <div
+              key={r.key}
+              aria-hidden={i !== which}
+              style={{
+                gridArea: "1 / 1", display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 8,
+                opacity: i === which ? 1 : 0, transition: i === which ? "opacity .3s ease .3s" : "opacity .3s ease",
+              }}
+            >
+              {r.walks.map((w, k) => [
+                k > 0 && <div key={"a" + k} style={{ marginTop: PILL / 2 - 5 }}><Arrow /></div>,
+                <div key={w.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+                  <span
+                    className={walk === w ? pulseClass : undefined}
+                    style={{
+                      "--pill-c": w.loop ? "var(--fig-wire)" : "var(--fig-llm)",
+                      display: "flex",
+                      alignItems: "center",
+                      height: PILL,
+                      boxSizing: "border-box",
+                      padding: "0 8px",
+                      borderRadius: 6,
+                      border: `1px ${w.loop ? "dashed" : "solid"} var(--pill-c)`,
+                      background: "var(--fig-llm-tint)",
+                      fontFamily: MONO,
+                      fontSize: 12,
+                      whiteSpace: "nowrap",
+                    }}
+                  >
+                    {w.name}
+                  </span>
+                  {w.loop && <span className="mfig-wire" style={{ fontSize: 11.5, whiteSpace: "nowrap" }}>loops {w.loop}</span>}
+                </div>,
+              ])}
+            </div>
+          ))}
         </div>
       </div>
       {caption && <figcaption className="mfig-caption">{caption}</figcaption>}
