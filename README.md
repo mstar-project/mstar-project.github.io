@@ -1,38 +1,75 @@
-# M\*™ project website and blog
+# M\*™ website and blog
 
-Source for the public landing page and blog post for **M\*** ("M-star"), a universal serving system for
-composite, any-to-any multimodal models.
+Source for [m-star.org](https://m-star.org/), the website and blog of **M\*** ("M-star"), an open-source serving
+engine that runs each multimodal model as a graph of its component parts, so text, speech, image, video and robot
+models share one engine.
 
-> **M\*: A Modular, Extensible Serving System for Multimodal Models**
-> [Paper](https://arxiv.org/abs/2606.12688) · [Code](https://github.com/mstar-project/mstar) · [Docs](https://docs.m-star.org/)
+[Website](https://m-star.org/) · [Paper (arXiv)](https://arxiv.org/abs/2606.12688) · [Code](https://github.com/mstar-project/mstar) · [Docs](https://docs.m-star.org/) · [Discord](https://discord.gg/9J2NgcHGPq)
 
-This is a static site. The pages need no build, so serve the folder:
+## Preview locally
+
+The site is static HTML, so serve the folder:
 
 ```bash
-python3 -m http.server 8080   # → http://localhost:8080
+python3 -m http.server 8080   # then open http://localhost:8080
 ```
+
+Check both themes with the switch in the top bar, and a narrow window for phones.
 
 ## Repository layout
 
-| Path | Purpose |
-|------|---------|
-| `index.html` | Home page. The switch in the top bar picks light, dark or the device's theme. |
-| `blog/` | Blog index (`blog/index.html`) and posts, one folder each. The launch post is `blog/introducing-m-star/index.html`. |
-| `community/` | The Community tab. The Docs and Models tabs link to [docs.m-star.org](https://docs.m-star.org/), and `models/` redirects there. |
-| `blog.md` | The launch post as portable Markdown, and the **canonical text** (mirrors `blog/introducing-m-star/index.html`). |
+| Path | What it is |
+|------|------------|
+| `index.html` | Home page. |
+| `blog/` | The Blog tab: the list of posts (`blog/index.html`) and one folder per post. The launch post is `blog/introducing-m-star/`. |
+| `blog.md` | A Markdown copy of the launch post, for reposting on other blogs. |
+| `community/` | The Community tab. |
+| `models/` | Redirects to the models page in the docs. The Docs and Models tabs link to [docs.m-star.org](https://docs.m-star.org/). |
 | `assets/css/` | Layout (`base.css`), the light and dark themes (`theme-minimal.css`, `theme-bold.css`) and the figure styles (`figures.css`). |
-| `figures/` | The figures as JSX, the same components the docs use, and the script that renders them into the pages. |
-| `assets/js/` | The theme switcher, reveal-on-scroll, the copy buttons on code blocks and the bundle that makes the figures interactive (`figures.js`, built from `figures/`). |
-| `assets/fonts/` | Inter, self-hosted (SIL Open Font License). |
-| `assets/img/` | Figures: concept diagrams, result charts, and sample outputs. |
-| `assets/icons/`, `favicon.ico`, `site.webmanifest` | Favicons and home-screen icons.|
+| `assets/js/` | The theme switch, reveal-on-scroll, the copy buttons, and `figures.js`, the built bundle that makes the figures interactive. |
+| `figures/` | The interactive figures as JSX (the same components the docs use) and the script that builds them. |
+| `assets/img/` | Images: concept diagrams, result charts and sample outputs. |
+| `assets/fonts/` | Inter, self-hosted. |
+| `assets/icons/`, `favicon.ico`, `site.webmanifest` | Favicons and home-screen icons, from the M\* brand kit. |
+| `sitemap.xml`, `robots.txt` | For search engines. |
+| `CNAME`, `.nojekyll` | GitHub Pages settings: the custom domain (m-star.org), and serving the files as they are, without Jekyll. |
+| `mstar.pdf` | The paper PDF from launch. The site now links to arXiv instead. |
 
-## Editing the post
+## Editing
 
-The prose lives in **`blog.md`**, the single source of truth for text and figure placement.
-`blog/introducing-m-star/index.html` is the styled rendering of that same content. Small wording fixes can be made in both; larger
-edits are made in `blog.md` and then ported into the post page. See `CONTRIBUTING.md` for how we collaborate.
+- **Text and layout:** edit the HTML and refresh. There is no build step.
+- **Figures:** the interactive figures need [Node.js](https://nodejs.org/). After changing a file in `figures/`, or a
+  page's `data-figure` props, run the command below. It renders each figure into the pages and rebuilds
+  `assets/js/figures.js`; commit both.
+
+  ```bash
+  cd figures && npm install && npm run build
+  ```
+
+- **The launch post:** change `blog/introducing-m-star/index.html` and `blog.md` together.
+- **Naming:** write the project as **M\*** or **M-star**, and as **m-star** only in URLs and file names. Put ™ on
+  the first mention of M\* on each page.
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for how to send changes.
+
+## Adding a blog post
+
+1. Copy `blog/introducing-m-star/` to `blog/<slug>/`, with a short lowercase slug and no date, and replace the content.
+2. In its `<head>`, update the title, description, `canonical` and `og:` tags, and the dates.
+3. Add it to the top of the list in `blog/index.html`.
+4. Add its URL to `sitemap.xml`.
+5. If it has an interactive figure, add the page to `PAGES` in `figures/build.mjs` and rebuild the figures.
+
+### Post dates
+
+A post shows the day it was published, such as "June 11, 2026", and that date never changes. When an edit
+changes facts, numbers or commands, the post also shows "Updated" with that day. Wording, style and link fixes
+don't count. Keep the dates the same everywhere they appear:
+
+- the post's header and its entry in `blog/index.html`, inside `<time datetime="2026-06-11">` tags;
+- the post's `<head>`: `article:published_time`, `article:modified_time`, and `datePublished` and `dateModified`
+  in the JSON-LD block.
 
 ## License
 
-[Apache License 2.0](LICENSE).
+[Apache License 2.0](LICENSE). The Inter font is under the [SIL Open Font License](assets/fonts/LICENSE-Inter.txt).

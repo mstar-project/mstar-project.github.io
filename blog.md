@@ -439,7 +439,7 @@ M\* is open source. If you build on this work, please cite it:
 
 ```bibtex
 @article{mstar2026,
-  title     = {M*: A Modular, Extensible, Serving System for Multimodal Models},
+  title     = {M*: A Modular, Extensible Serving System for Multimodal Models},
   author    = {Atindra Jha and Naomi Sagan and Keisuke Kamahori and Irmak Sivgin and
                Rohan Sanda and Steven Gao and Mark Horowitz and Luke Zettlemoyer and
                Olivia Hsu and Jure Leskovec and Baris Kasikci and Stephanie Wang},
