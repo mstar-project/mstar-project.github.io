@@ -258,7 +258,8 @@ pre .fn  { color: var(--code-fn); }
 .section-head a { font-weight: 500; font-size: .95rem; }
 pre.cite { margin: 0; font-size: 12.5px; white-space: pre-wrap; }
 pre.cite .bl, pre.cmds .cmd { display: block; }
-pre.cite .bf { padding-left: 18ch; text-indent: -16ch; }
+pre.cite .bf { padding-left: 4ch; text-indent: -2ch; }
+pre.cite .nw { white-space: nowrap; }
 pre.cmds { white-space: pre-wrap; }
 pre.cmds .cmd { padding-left: 4ch; text-indent: -4ch; }
 .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
@@ -271,3 +272,13 @@ pre.cmds .cmd { padding-left: 4ch; text-indent: -4ch; }
   .hero .lead { font-size: 1.04rem; }
   .feature-copy > pre { font-size: 12px; padding: 14px; white-space: pre-wrap; }
 }
+
+/* ---- copy button in a code block's corner (copy.js) --------------------- */
+pre[data-copy], .feature-copy > pre[data-copy] { position: relative; padding-right: 46px; }
+pre .copy { position: absolute; top: 8px; right: 8px; display: grid; place-items: center; width: 28px; height: 28px; padding: 0;
+  border: 1px solid var(--border); border-radius: 6px; background: var(--bg); color: var(--muted); cursor: pointer;
+  transition: color .15s ease, border-color .15s ease; }
+pre .copy:hover { color: var(--heading); border-color: var(--muted); }
+pre .copy.done { color: var(--accent-2); }
+pre .copy svg { display: block; width: 14px; height: 14px; }
+pre .copy:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }

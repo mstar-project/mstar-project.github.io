@@ -22,7 +22,7 @@ python3 -m http.server 8080   # → http://localhost:8080
 | `blog.md` | The launch post as portable Markdown, and the **canonical text** (mirrors `blog/introducing-m-star/index.html`). |
 | `assets/css/` | Layout (`base.css`), the light and dark themes (`theme-minimal.css`, `theme-bold.css`) and the figure styles (`figures.css`). |
 | `figures/` | The figures as JSX, the same components the docs use, and the script that renders them into the pages. |
-| `assets/js/` | The theme switcher, reveal-on-scroll and the bundle that makes the figures interactive (`figures.js`, built from `figures/`). |
+| `assets/js/` | The theme switcher, reveal-on-scroll, the copy buttons on code blocks and the bundle that makes the figures interactive (`figures.js`, built from `figures/`). |
 | `assets/fonts/` | Inter, self-hosted (SIL Open Font License). |
 | `assets/img/` | Figures: concept diagrams, result charts, and sample outputs. |
 | `assets/icons/`, `favicon.ico`, `site.webmanifest` | Favicons and home-screen icons.|
