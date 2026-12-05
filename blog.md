@@ -18,7 +18,7 @@ lower RTF than both on the Qwen3-Omni TTS workload.*
 
 *[info@m-star.org](mailto:info@m-star.org)*
 
-*June 2026*
+*June 11, 2026 · Updated September 16, 2026*
 
 **[Read the paper (arXiv)](https://arxiv.org/abs/2606.12688) · [Code (GitHub)](https://github.com/mstar-project/mstar) · [Install (PyPI)](https://pypi.org/project/mstar-ai/) · [Docs](https://docs.m-star.org/)**
 

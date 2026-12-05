@@ -14,9 +14,39 @@
 <meta property="og:title" content="M*: One Serving System for Any-to-Any Multimodal Models" />
 <meta property="og:description" content="Composite models broke the single-loop assumption behind LLM serving. The Walk Graph fixes it." />
 <meta property="og:type" content="article" />
+<meta property="article:published_time" content="2026-06-11" />
+<meta property="article:modified_time" content="2026-09-16" />
 <meta property="og:url" content="https://m-star.org/blog/introducing-m-star/" />
 <meta property="og:image" content="https://m-star.org/assets/img/fig_system.png" />
 <meta name="twitter:card" content="summary_large_image" />
+<!-- Dates: the publish date (June 11, 2026) never changes. When an edit changes facts, numbers or commands,
+     set the "Updated" date in the header, article:modified_time and dateModified below to that day;
+     leave all three alone for wording, style and link fixes. -->
+<script type="application/ld+json">
+{
+  "@context": "https://schema.org",
+  "@type": "BlogPosting",
+  "headline": "Introducing M* (M-star): A Modular, Extensible Serving System for Multimodal Models",
+  "datePublished": "2026-06-11",
+  "dateModified": "2026-09-16",
+  "url": "https://m-star.org/blog/introducing-m-star/",
+  "image": "https://m-star.org/assets/img/fig_system.png",
+  "author": [
+    {"@type": "Person", "name": "Atindra Jha"},
+    {"@type": "Person", "name": "Naomi Sagan"},
+    {"@type": "Person", "name": "Keisuke Kamahori"},
+    {"@type": "Person", "name": "Irmak Sivgin"},
+    {"@type": "Person", "name": "Rohan Sanda"},
+    {"@type": "Person", "name": "Steven Gao"},
+    {"@type": "Person", "name": "Mark Horowitz"},
+    {"@type": "Person", "name": "Luke Zettlemoyer"},
+    {"@type": "Person", "name": "Olivia Hsu"},
+    {"@type": "Person", "name": "Jure Leskovec"},
+    {"@type": "Person", "name": "Baris Kasikci"},
+    {"@type": "Person", "name": "Stephanie Wang"}
+  ]
+}
+</script>
 <script>
 (function(){try{var t=localStorage.getItem('mstar-theme-choice')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'bold':'minimal');document.documentElement.setAttribute('data-theme',t);}catch(e){}document.documentElement.className+=' js';})();
 </script>
@@ -50,8 +80,8 @@
 
 <section class="hero page-hero">
   <div class="wrap narrow">
-    <p class="eyebrow"><a href="/blog/">Blog</a> · June 2026</p>
-    <h1>Introducing M*<sup class="tm">&trade;</sup> (M-star): A Modular, Extensible Serving System for Multimodal Models</h1>
+    <p class="eyebrow"><a href="/blog/">Blog</a> · <time class="nowrap" datetime="2026-06-11">June 11, 2026</time> · <span class="nowrap">Updated <time datetime="2026-09-16">September 16, 2026</time></span></p>
+    <h1>Introducing M*<sup class="tm">&trade;</sup> <span class="nowrap">(M-star):</span> A Modular, Extensible Serving System for Multimodal Models</h1>
     <p class="lead" style="max-width:none; margin-bottom:1em">Today's models no longer fit the mold of autoregressive token generation, but the
           systems supporting LLM inference have not kept up. These models have composite architectures best
           captured by dataflow <strong>graphs</strong>. Requests are just <strong>walks</strong> on these
