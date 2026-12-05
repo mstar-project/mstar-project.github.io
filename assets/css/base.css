@@ -206,3 +206,10 @@ pre .fn  { color: var(--code-fn); }
   html { scroll-behavior: auto; }
 }
 .todo { outline: 2px dashed var(--warn); outline-offset: 2px; }
+
+/* ---- model list (Models page) ------------------------------------------ */
+.modellist { list-style: none; padding: 0; margin: 10px 0 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
+@media (max-width: 720px){ .modellist { grid-template-columns: 1fr; } }
+.modellist li { padding: 10px 0; border-bottom: 1px solid var(--border); }
+.modellist a { font-weight: 600; display: block; }
+.modellist span { display: block; color: var(--muted); font-size: .92rem; line-height: 1.5; margin-top: 2px; }
