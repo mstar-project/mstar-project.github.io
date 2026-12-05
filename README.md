@@ -16,7 +16,7 @@ python3 -m http.server 8080   # → http://localhost:8080
 
 | Path | Purpose |
 |------|---------|
-| `index.html` | Home page. Light and dark themes via the switch in the top bar. |
+| `index.html` | Home page. The switch in the top bar picks light, dark or the device's theme. |
 | `blog/` | Blog index (`blog/index.html`) and posts, one folder each. The launch post is `blog/introducing-m-star/index.html`. |
 | `community/` | The Community tab. The Docs and Models tabs link to [docs.m-star.org](https://docs.m-star.org/), and `models/` redirects there. |
 | `blog.md` | The launch post as portable Markdown, and the **canonical text** (mirrors `blog/introducing-m-star/index.html`). |

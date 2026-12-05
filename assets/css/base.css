@@ -116,14 +116,15 @@ a.brand:hover { text-decoration: none; }
 .postmeta { color: var(--muted); font-size: .9rem; margin: 0 0 .4em; }
 
 /* ---- theme switcher ----------------------------------------------------- */
-.theme-toggle { appearance: none; display: inline-flex; align-items: center; gap: 2px; padding: 3px; margin: 0;
-  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); cursor: pointer; }
-.theme-toggle span { display: grid; place-items: center; width: 26px; height: 26px; border-radius: 999px; color: var(--muted);
+.theme-toggle { display: inline-flex; align-items: center; gap: 2px; padding: 3px; margin: 0;
+  border: 1px solid var(--border); border-radius: 999px; background: var(--surface); }
+.theme-toggle button { appearance: none; display: grid; place-items: center; width: 26px; height: 26px; padding: 0; margin: 0;
+  border: 0; border-radius: 999px; background: transparent; color: var(--muted); cursor: pointer;
   transition: background-color .15s ease, color .15s ease; }
 .theme-toggle svg { display: block; width: 15px; height: 15px; }
-.theme-toggle:hover span { color: var(--heading); }
-html:not([data-theme="bold"]) .theme-toggle .tt-sun, html[data-theme="bold"] .theme-toggle .tt-moon { background: var(--surface-2); color: var(--heading); }
-.theme-toggle:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+.theme-toggle button:hover { color: var(--heading); }
+.theme-toggle button[aria-pressed="true"] { background: var(--surface-2); color: var(--heading); }
+.theme-toggle button:focus-visible { outline: 2px solid var(--accent); outline-offset: 1px; }
 
 /* ---- hero --------------------------------------------------------------- */
 .hero { background: var(--hero-bg); color: var(--hero-text); border-bottom: 1px solid var(--border); overflow: hidden; position: relative; }

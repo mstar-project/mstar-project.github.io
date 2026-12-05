@@ -1,33 +1,35 @@
-/* Theme: follows the device (prefers-color-scheme) until the reader picks one with the toggle. A pick is
-   stored only when it differs from the device theme. The inline script in <head> sets the first theme. */
+/* Theme: Light, Dark or Match device. Light and Dark are stored. Match device, the default, stores nothing,
+   so the page follows the device's setting, including a change while the page is open. The inline script
+   in <head> sets the first theme. */
 (function () {
   var KEY = "mstar-theme-choice";
   var media = window.matchMedia ? window.matchMedia("(prefers-color-scheme: dark)") : null;
 
   function device() { return media && media.matches ? "bold" : "minimal"; }
   function stored() { try { return localStorage.getItem(KEY); } catch (e) { return null; } }
-  function apply(t) {
-    document.documentElement.setAttribute("data-theme", t);
-    document.querySelectorAll("[data-theme-toggle]").forEach(function (b) {
-      b.setAttribute("aria-label", t === "bold" ? "Switch to light theme" : "Switch to dark theme");
+  function apply() {
+    var choice = stored() || "device";
+    document.documentElement.setAttribute("data-theme", choice === "device" ? device() : choice);
+    document.querySelectorAll("[data-theme-set]").forEach(function (b) {
+      b.setAttribute("aria-pressed", String(b.getAttribute("data-theme-set") === choice));
     });
   }
 
   document.addEventListener("click", function (e) {
-    if (!e.target.closest("[data-theme-toggle]")) return;
-    var t = document.documentElement.getAttribute("data-theme") === "bold" ? "minimal" : "bold";
+    var b = e.target.closest("[data-theme-set]");
+    if (!b) return;
+    var t = b.getAttribute("data-theme-set");
     try {
-      if (t === device()) localStorage.removeItem(KEY);
+      if (t === "device") localStorage.removeItem(KEY);
       else localStorage.setItem(KEY, t);
     } catch (err) {}
-    apply(t);
+    apply();
   });
 
   if (media) {
-    var follow = function () { if (!stored()) apply(device()); };
-    if (media.addEventListener) media.addEventListener("change", follow);
-    else if (media.addListener) media.addListener(follow);
+    if (media.addEventListener) media.addEventListener("change", apply);
+    else if (media.addListener) media.addListener(apply);
   }
 
-  document.addEventListener("DOMContentLoaded", function () { apply(stored() || device()); });
+  document.addEventListener("DOMContentLoaded", apply);
 })();
