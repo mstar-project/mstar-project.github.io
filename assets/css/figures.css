@@ -194,13 +194,16 @@ html[data-theme="bold"] .mfig {
 @keyframes mfig-glow-b { 0%, 100% { filter: drop-shadow(0 0 0 var(--fig-glow-0)); } 18%, 62% { filter: drop-shadow(0 0 6px var(--fig-glow)); } }
 @keyframes mfig-ring-a { 18%, 62% { stroke: var(--fig-wire); stroke-width: 2.25px; } }
 @keyframes mfig-ring-b { 18%, 62% { stroke: var(--fig-wire); stroke-width: 2.25px; } }
+/* The walk pills are sized in em, so the row shrinks with the figure as the graph above it does. */
+.mfig-graph .mfig { container-type: inline-size; }
+.mfig-graph .mfig-walk-rows { font-size: min(12px, 3.1cqi); }
 @media (prefers-reduced-motion: reduce) {
   .mfig-graph .mfig-pulse-a, .mfig-graph .mfig-pulse-b, .mfig-graph .mfig-pulse-a *, .mfig-graph .mfig-pulse-b * { animation: none; }
 }
 
 /* Phones: the placement figure stacks its ranks and the streaming strip narrows its cells. */
 @media (max-width: 560px) {
-  .mfig-placement .mfig, .mfig-streaming .mfig { padding: 18px 14px 16px; }
+  .mfig-graph .mfig, .mfig-placement .mfig, .mfig-streaming .mfig { padding: 18px 14px 16px; }
   .mfig-tabs { gap: 4px 16px; }
   .mfig-tabs button { font-size: 13px; padding-bottom: 8px; }
   .mfig-gpu { grid-template-columns: 44px minmax(0, 1fr); gap: 10px; padding: 8px 10px; }

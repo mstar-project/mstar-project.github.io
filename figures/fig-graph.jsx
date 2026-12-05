@@ -78,7 +78,7 @@ const Label = ({ x, y, children }) => (
   <text x={x} y={y} text-anchor="middle" dominant-baseline="central" style={{ fill: "var(--fig-muted)", fontSize: 13 }}>{children}</text>
 );
 const Arrow = () => (
-  <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style={{ display: "block" }}>
+  <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style={{ display: "block", width: "1.5em", height: "0.833em" }}>
     <line x1="0" y1="5" x2="12" y2="5" stroke="var(--fig-wire)" stroke-width="1.25" />
     <path d="M18 5 L11.5 1.75 L11.5 8.25 Z" fill="var(--fig-wire)" />
   </svg>
@@ -100,7 +100,6 @@ const at = (tick) => {
   }
   return [0, 0];
 };
-const PILL = 28;
 
 export const GraphFigure = ({ model, caption, animate = false }) => {
   const [tick, setTick] = useState(0);
@@ -201,39 +200,38 @@ export const GraphFigure = ({ model, caption, animate = false }) => {
         {/* Both requests' pills share one grid cell, so switching doesn't move the page. The old
             row fades out in the first half of the switch and the new one in the second, so their
             pills never overlap. */}
-        <div style={{ display: "grid", marginTop: 10 }}>
+        <div className="mfig-walk-rows" style={{ display: "grid", marginTop: 10 }}>
           {REQUESTS.map((r, i) => (
             <div
               key={r.key}
               aria-hidden={i !== which}
               style={{
-                gridArea: "1 / 1", display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 8,
+                gridArea: "1 / 1", display: "flex", justifyContent: "center", alignItems: "flex-start", gap: "0.667em",
                 opacity: i === which ? 1 : 0, transition: i === which ? "opacity .25s ease .25s" : "opacity .25s ease",
               }}
             >
               {r.walks.map((w, k) => [
-                k > 0 && <div key={"a" + k} style={{ marginTop: PILL / 2 - 5 }}><Arrow /></div>,
-                <div key={w.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+                k > 0 && <div key={"a" + k} style={{ marginTop: "0.75em" }}><Arrow /></div>,
+                <div key={w.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: "0.25em" }}>
                   <span
                     className={walk === w ? pulseClass : undefined}
                     style={{
                       "--pill-c": w.loop ? "var(--fig-wire)" : "var(--fig-llm)",
                       display: "flex",
                       alignItems: "center",
-                      height: PILL,
+                      height: "2.333em",
                       boxSizing: "border-box",
-                      padding: "0 8px",
+                      padding: "0 0.667em",
                       borderRadius: 6,
                       border: `1px ${w.loop ? "dashed" : "solid"} var(--pill-c)`,
                       background: "var(--fig-llm-tint)",
                       fontFamily: MONO,
-                      fontSize: 12,
                       whiteSpace: "nowrap",
                     }}
                   >
                     {w.name}
                   </span>
-                  {w.loop && <span className="mfig-wire" style={{ fontSize: 11.5, whiteSpace: "nowrap" }}>loops {w.loop}</span>}
+                  {w.loop && <span className="mfig-wire" style={{ fontSize: "0.96em", whiteSpace: "nowrap" }}>loops {w.loop}</span>}
                 </div>,
               ])}
             </div>
