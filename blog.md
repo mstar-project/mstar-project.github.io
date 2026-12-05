@@ -1,4 +1,4 @@
-# M\*™: A Modular, Extensible, Serving System for Multimodal Models
+# M\*™: A Modular, Extensible Serving System for Multimodal Models
 
 *Today's models no longer fit the mold of autoregressive token generation, but the systems supporting
 LLM inference have not kept up. These models have composite architectures best captured by dataflow

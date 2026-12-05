@@ -3,7 +3,7 @@
 Source for the public landing page and blog post for **M\*** ("M-star"), a universal serving system for
 composite, any-to-any multimodal models.
 
-> **M\*: A Modular, Extensible, Serving System for Multimodal Models**
+> **M\*: A Modular, Extensible Serving System for Multimodal Models**
 > [Paper](https://arxiv.org/abs/2606.12688) · [Code](https://github.com/mstar-project/mstar) · [Docs](https://docs.m-star.org/)
 
 This is a **self-contained static site**: no build step, no dependencies. Open `index.html` in a browser,
