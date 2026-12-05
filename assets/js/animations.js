@@ -96,7 +96,7 @@
     // mode -> { nodeId: {gpu:'0'|'1'|'2'|'1+2', label}}, caption
     var MODES = {
       colocated: {
-        cap: "Colocated: every component on one GPU — simplest, no cross-GPU transfer.",
+        cap: "Colocated: every component on one GPU. Simplest, with no cross-GPU transfer.",
         a: { "pl-enc": "GPU 0", "pl-llm": "GPU 0", "pl-dec": "GPU 0" }, cls: { "pl-enc": "g0", "pl-llm": "g0", "pl-dec": "g0" }
       },
       disaggregated: {
@@ -108,7 +108,7 @@
         a: { "pl-enc": "GPU 0", "pl-llm": "GPU 1·2", "pl-dec": "GPU 0" }, cls: { "pl-enc": "g0", "pl-llm": "g1", "pl-dec": "g0" }
       },
       sharded: {
-        cap: "Sharding × disaggregation: the backbone is tensor-parallel sharded across GPU 1+2, while encoder & decoder stay disaggregated on GPU 0 — composed freely.",
+        cap: "Sharding × disaggregation: the backbone is tensor-parallel sharded across GPU 1+2, while encoder & decoder stay disaggregated on GPU 0.",
         a: { "pl-enc": "GPU 0", "pl-llm": "GPU 1+2 (TP)", "pl-dec": "GPU 0" }, cls: { "pl-enc": "g0", "pl-llm": "g12", "pl-dec": "g0" }
       }
     };

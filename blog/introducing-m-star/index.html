@@ -90,32 +90,30 @@
   <div class="wrap narrow reveal">
     <h2>Inference is no longer a single loop</h2>
     <p>LLM serving systems like vLLM and SGLang are built on one assumption: that inference is a single
-      autoregressive loop &mdash; prefill the prompt, then decode one token at a time until the model stops.
+      autoregressive loop that prefills the prompt, then decodes one token at a time until the model stops.
       The newest multimodal models break that assumption. Five families make it concrete:</p>
     <ul class="chips">
-      <li class="chip"><b>UMMs</b> &mdash; BAGEL</li>
-      <li class="chip"><b>SpeechLMs</b> &mdash; Orpheus</li>
-      <li class="chip"><b>Omni</b> &mdash; Qwen3-Omni</li>
-      <li class="chip"><b>VLAs</b> &mdash; &#960;0.5</li>
-      <li class="chip"><b>World models</b> &mdash; V-JEPA&nbsp;2</li>
+      <li class="chip"><b>UMMs</b>: BAGEL</li>
+      <li class="chip"><b>SpeechLMs</b>: Orpheus</li>
+      <li class="chip"><b>Omni</b>: Qwen3-Omni</li>
+      <li class="chip"><b>VLAs</b>: &#960;0.5</li>
+      <li class="chip"><b>World models</b>: V-JEPA&nbsp;2</li>
     </ul>
-    <p>They are <em>composite</em>: built from structurally distinct components &mdash; vision encoders,
-      transformer backbones, diffusion and flow heads, audio codecs, action and world-model predictors
-      &mdash; wired together in patterns that change with the input. They add <strong>non-AR loops</strong>
+    <p>They are <em>composite</em>: built from structurally distinct components (vision encoders,
+      transformer backbones, diffusion and flow heads, audio codecs, action and world-model predictors), wired together in patterns that change with the input. They add <strong>non-AR loops</strong>
       (diffusion image generation, variable-horizon world-model rollouts), <strong>internal
       parallelism</strong> (the branches of classifier-free guidance; the pipelined Thinker&ndash;Talker of
       an omni model), and <strong>input-dependent paths</strong> (in BAGEL, <em>generating</em> an image and
       <em>understanding</em> one traverse different components of the <em>same</em> model).</p>
     <p>M* serves all of them from a single runtime. On the models we have benchmarked, M* matches or beats
-      the specialized system built for each &mdash; by up to <strong>2.7&#215;</strong> on speech and image
+      the specialized system built for each, by up to <strong>2.7&#215;</strong> on speech and image
       serving, and <strong>12.5&#215;</strong> on world-model rollouts. The rest of this post shows how M*
       works, starting with code.</p>
   </div>
   <div class="wrap narrow reveal">
     <figure>
       <img src="/assets/img/fig_model_arch.png" alt="BAGEL and Qwen3-Omni drawn as component graphs" loading="lazy" />
-      <figcaption><strong>Figure 1.</strong> Two composite architectures as graphs of components &mdash;
-        BAGEL (a UMM: <code>vit_encoder</code>, <code>vae_encoder</code>, an <code>LLM</code> backbone,
+      <figcaption><strong>Figure 1.</strong> Two composite architectures as graphs of components: BAGEL (a UMM: <code>vit_encoder</code>, <code>vae_encoder</code>, an <code>LLM</code> backbone,
         <code>vae_decoder</code>) and Qwen3-Omni (an omni model: <code>Thinker</code>, <code>Talker</code>,
         <code>Code2Wav</code>). Structurally diverse; each is naturally a graph.</figcaption>
     </figure>
@@ -135,10 +133,9 @@
     <p><strong>vLLM and SGLang</strong> are superb at autoregressive text, but they are
       <strong>modality-locked</strong>: built for text generation, with image (and even text) inputs
       supported only as prefill-time encoder add-ons, and a single decode loop whose output is always text.
-      There is no first-class way to compose heterogeneous components into loops and parallel branches
-      &mdash; no CFG fan-out &mdash; and no cross-component streaming. <strong>vLLM-Omni and
+      There is no first-class way to compose heterogeneous components into loops and parallel branches (no CFG fan-out), and no cross-component streaming. <strong>vLLM-Omni and
       SGLang-Omni</strong> go further, modeling a request as a flat pipeline of stages wired by explicit
-      data-transfer functions &mdash; enough for a Thinker&ndash;Talker&ndash;codec chain. But iteration
+      data-transfer functions. That is enough for a Thinker&ndash;Talker&ndash;codec chain. But iteration
       stays inside a single stage and stages cannot be composed in parallel, so patterns such as diffusion
       loops or classifier-free guidance (CFG) fan-out must be added per-model as glue code. In vLLM-Omni,
       for instance, BAGEL's CFG runs through a bespoke plugin built on <code>torch.distributed</code>.</p>
@@ -170,16 +167,15 @@
     <p>In M*, a model is declared as a graph of model-component <strong>nodes</strong> connected by tensor
       <strong>edges</strong>, plus a set of named <strong>Walks</strong>. Each Walk is a labeled subgraph for
       one phase of behavior. A request is a <em>series of Walks</em>, chosen by a small state machine the
-      model author writes. The author provides only the graph and the Walks. Everything physical &mdash;
-      placement, scheduling, batching, tensor transport, streaming &mdash; is the runtime's job.</p>
+      model author writes. The author provides only the graph and the Walks. Everything physical (placement, scheduling, batching, tensor transport, streaming) is the runtime's job.</p>
     <figure>
       <img src="/assets/img/fig_bagel_example.png" alt="BAGEL as nodes and Walks" loading="lazy" />
       <figcaption><strong>Figure 2.</strong> BAGEL in M*: its components as graph nodes (four core, plus
         <code>combine_cfg</code> and two extra <code>LLM</code> views when CFG runs in parallel), and the
         Walks a request strings together.</figcaption>
     </figure>
-    <p>For example, BAGEL has four core components &mdash; <code>vit_encoder</code>, <code>vae_encoder</code>,
-      the <code>LLM</code>, and <code>vae_decoder</code> &mdash; and a handful of Walks. The state machine
+    <p>For example, BAGEL has four core components (<code>vit_encoder</code>, <code>vae_encoder</code>,
+      the <code>LLM</code>, and <code>vae_decoder</code>) and a handful of Walks. The state machine
       strings them together differently per request:</p>
     <ul class="chips">
       <li class="chip"><b>Generate an image</b> (text&#8594;image): <code>prefill_text &#8594; image_gen</code></li>
@@ -216,7 +212,7 @@ vae_decoder = <span class="fn">GraphNode</span>(
     ],
 )</pre>
     <p>The graph only names inputs, outputs, and wiring. The compute behind a node is a
-      <code>torch.nn.Module</code> &mdash; the model author implements <code>prepare_inputs</code> and a
+      <code>torch.nn.Module</code>: the model author implements <code>prepare_inputs</code> and a
       pure-tensor <code>forward</code>, and the runtime handles batching, KV caching, CUDA graphs, and
       tensor transport. Here is that Submodule for the <code>vae_decoder</code> node:</p>
 <pre><span class="kw">class</span> <span class="fn">VAEDecoderSubmodule</span>(NodeSubmodule):      <span class="cmt"># NodeSubmodule is a torch.nn.Module</span>
@@ -235,8 +231,7 @@ vae_decoder = <span class="fn">GraphNode</span>(
     <p><strong>Add a loop.</strong> BAGEL generates an image by running flow-matching steps on its
       <code>LLM</code> backbone, then decoding the final latents to pixels. This can be expressed in M* with a
       <code>Loop</code>, which runs its <code>section</code> repeatedly, feeding each step's outputs back as
-      the next step's inputs. When the loop finishes, its <code>outputs</code> route forward &mdash; here, the
-      latents route to the <code>vae_decoder</code> we just built:</p>
+      the next step's inputs. When the loop finishes, its <code>outputs</code> route forward. Here, the latents route to the <code>vae_decoder</code> we just built:</p>
 <pre><span class="kw">from</span> mstar.graph.base <span class="kw">import</span> Sequential, Loop
 
 image_gen = <span class="fn">Sequential</span>([
@@ -260,17 +255,14 @@ image_gen = <span class="fn">Sequential</span>([
       batching and CUDA-graph replay to flow steps exactly as it does to token decode.</p>
     <div class="callout">
       <p class="eyebrow">A node is whatever compute you name</p>
-      <p style="margin:0">BAGEL's diagram splits the model into a backbone, an LM head, a flow head, a time
-        embedder &mdash; yet the code has a single <code>LLM</code> node. That is a design choice for
+      <p style="margin:0">BAGEL's diagram splits the model into a backbone, an LM head, a flow head, a time embedder, yet the code has a single <code>LLM</code> node. That is a design choice for
         performance: BAGEL's flow projection and time embedder are one or two linear layers each and both run
-        on the same hidden states as the backbone, so M* keeps them inside the one <code>LLM</code> node
-        &mdash; splitting them out would add scheduling and input-preparation overhead on the
+        on the same hidden states as the backbone, so M* keeps them inside the one <code>LLM</code> node, since splitting them out would add scheduling and input-preparation overhead on the
         image-generation critical path, with no performance benefit. The ViT and VAE <em>are</em> separate
         nodes, because they genuinely differ in compute and placement needs.</p>
     </div>
 
-    <p><strong>Add parallelism.</strong> Classifier-free guidance (CFG) runs three forward passes per
-      denoising step &mdash; an unconditional pass and two conditioned ones &mdash; and combines them.
+    <p><strong>Add parallelism.</strong> Classifier-free guidance (CFG) runs three forward passes per denoising step (an unconditional pass and two conditioned ones) and combines them.
       Running these in parallel is ideal for minimizing latency. Unfortunately, this kind of pattern is hard
       to capture in the flat stage pipelines used by vLLM-Omni or SGLang-Omni. Because three-way CFG can't be
       natively supported, it requires a bespoke per-model plugin (e.g., a <code>CFGParallelMixin</code> that
@@ -287,7 +279,7 @@ image_gen = <span class="fn">Sequential</span>([
             <path d="M0,0 L7,3 L0,6 Z" fill="var(--edge)"></path>
           </marker>
         </defs>
-        <text class="sub" x="40" y="18">Parallel &mdash; one GPU per branch</text>
+        <text class="sub" x="40" y="18">Parallel: one GPU per branch</text>
         <path class="edge" marker-end="url(#arrow2)" d="M210,47  C 320,47 330,116 416,116"></path>
         <path class="edge" marker-end="url(#arrow2)" d="M210,116 L 416,116"></path>
         <path class="edge" marker-end="url(#arrow2)" d="M210,185 C 320,185 330,116 416,116"></path>
@@ -342,9 +334,8 @@ image_gen_cfg = <span class="fn">Sequential</span>([
     </figure>
 
     <p><strong>Placement.</strong> Placement is a small YAML file that maps logical nodes to physical GPU
-      ranks. Nothing in the model code changes when you move components around. Mapping each node to GPU
-      ranks &mdash; disaggregating components, disaggregating prefill from decode, or using tensor-parallel
-      <strong>sharding</strong> &mdash; always uses the same placement API, so you can shard a big Qwen3-Omni
+      ranks. Nothing in the model code changes when you move components around. Mapping each node to GPU ranks (disaggregating components, disaggregating prefill from decode, or using tensor-parallel
+      <strong>sharding</strong>) always uses the same placement API, so you can shard a big Qwen3-Omni
       backbone while disaggregating its encoders and codec elsewhere.</p>
     <div class="diagram" id="placediagram" aria-label="Placement and sharding toggle">
       <div class="controls" role="group" aria-label="Placement mode">
@@ -387,8 +378,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
 <span class="kw">model</span>: <span class="str">"bagel"</span>
 <span class="kw">node_groups</span>:
   - { node_names: [vit_encoder, vae_encoder, vae_decoder, LLM], ranks: [0] }</pre>
-    <p>...or fans the three CFG branches across three GPUs &mdash; active only during image generation
-      &mdash; by editing the same file:</p>
+    <p>...or fans the three CFG branches across three GPUs (active only during image generation) by editing the same file:</p>
 <pre><span class="cmt"># Three GPUs: CFG branches on their own ranks, only during image_gen_cfg</span>
 <span class="kw">model</span>: <span class="str">"bagel"</span>
 <span class="kw">node_groups</span>:
@@ -396,8 +386,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
   - { node_names: [LLM, combine_cfg], ranks: [0] }
   - { node_names: [LLM_cfg_text], ranks: [1], graph_walks: [image_gen_cfg] }
   - { node_names: [LLM_cfg_img],  ranks: [2], graph_walks: [image_gen_cfg] }</pre>
-    <p>The <code>graph_walks</code> key lets you place a node differently <em>per Walk</em> &mdash; for
-      example, prefill for a node can happen on one GPU while decode happens on another.</p>
+    <p>The <code>graph_walks</code> key lets you place a node differently <em>per Walk</em>. For example, prefill for a node can happen on one GPU while decode happens on another.</p>
 
     <h3>Streaming, by example: Qwen3-Omni</h3>
     <p>Some components have to overlap in time. Qwen3-Omni speaks by pipelining three components: a
@@ -407,8 +396,8 @@ image_gen_cfg = <span class="fn">Sequential</span>([
       Thinker streams one hidden state at a time to the Talker, and the Talker streams codec frames to
       Code2Wav.</p>
     <p>In M*, streaming is a first-class edge type: the producer just marks an output as streaming to a
-      downstream partition, and a <strong>chunk policy</strong> &mdash; declared once in the model's topology
-      and matched to the edge by name &mdash; decides how the consumer reassembles the stream:</p>
+      downstream partition, and a <strong>chunk policy</strong>, declared once in the model's topology
+      and matched to the edge by name, decides how the consumer reassembles the stream:</p>
 <pre><span class="kw">from</span> mstar.streaming.topology <span class="kw">import</span> Connection, PartitionTopology, StreamingGraphEdge
 <span class="kw">from</span> mstar.streaming.chunk_policy <span class="kw">import</span> FixedChunkPolicy, LeftContextChunkPolicy
 
@@ -435,8 +424,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
       <code>LeftContextChunkPolicy</code> hands Code2Wav 25-frame chunks plus 25 frames of left context to
       warm up its causal convolutions. The Talker runs as an autoregressive <code>Loop</code>; Code2Wav is
       re-triggered per chunk. The result is three components on three GPUs, overlapping in time, emitting
-      audio incrementally. The same small set of chunk policies &mdash; fixed, sliding-window, left-context
-      &mdash; covers every streaming edge in our models (Orpheus's SNAC decoder uses the sliding-window one),
+      audio incrementally. The same small set of chunk policies (fixed, sliding-window, left-context) covers every streaming edge in our models (Orpheus's SNAC decoder uses the sliding-window one),
       instead of bespoke per-model streaming code.</p>
   </div>
 </section>
@@ -451,11 +439,10 @@ image_gen_cfg = <span class="fn">Sequential</span>([
     <ul class="features">
       <li><h4>Modality-aware scheduling</h4><p>Run <span class="k">only the components a request needs</span>.
         A Walk names exactly which parts of the model participate, so text-only responses bypass
-        image-generation paths &mdash; and these optimizations emerge from the model executor itself, not
+        image-generation paths, and these optimizations emerge from the model executor itself, not
         model-specific scheduling logic.</p></li>
       <li><h4>Reusable systems optimizations</h4><p>Execution stages share a common interface, so paged
-        attention, FlashInfer kernels, <code>torch.compile</code>, and CUDA Graphs apply across diverse
-        components &mdash; from LLM decoding to diffusion transformers and speech modules &mdash; with no
+        attention, FlashInfer kernels, <code>torch.compile</code>, and CUDA Graphs apply across diverse components, from LLM decoding to diffusion transformers and speech modules, with no
         bespoke integration per model.</p></li>
       <li><h4>Flexible parallelism</h4><p>Express parallelism <em>within a graph stage</em> with
         <code>Parallel</code> (e.g. the three CFG branches); the runtime executes all instances of
@@ -464,10 +451,9 @@ image_gen_cfg = <span class="fn">Sequential</span>([
         prefill/decode/flow split, independent scaling, transparent multiplexing, and tensor-parallel
         <strong>sharding</strong> of one large component across GPUs.</p></li>
       <li><h4>Loops are first-class</h4><p>Continuous batching and CUDA-graph replay apply to any loop, so
-        diffusion steps, world-model rollouts, and token decode all ride the same machinery &mdash; and a
-        rollout's KV cache persists across steps instead of being recomputed.</p></li>
+        diffusion steps, world-model rollouts, and token decode all ride the same machinery, and a rollout's KV cache persists across steps instead of being recomputed.</p></li>
       <li><h4>Streaming is first-class</h4><p>One small set of chunk policies covers every streaming edge,
-        regardless of placement &mdash; and connections between colocated components incur no communication
+        regardless of placement, and connections between colocated components incur no communication
         overhead.</p></li>
     </ul>
   </div>
@@ -490,8 +476,8 @@ image_gen_cfg = <span class="fn">Sequential</span>([
         encoders, decoders, and audio codecs; all support continuous batching and CUDA-graph replay.</p></li>
       <li><h4>Overlapped scheduling</h4><p>While the current step runs on the GPU, M* prepares the next batch
         and its attention plan on a separate stream, and keeps loops moving by deferring each stop check one
-        iteration. This is implemented generically over the <code>Loop</code> primitive &mdash; not just text
-        or speculative decoding &mdash; so the GPU rarely stalls on CPU scheduling.</p></li>
+        iteration. This is implemented generically over the <code>Loop</code> primitive (not just text
+        or speculative decoding), so the GPU rarely stalls on CPU scheduling.</p></li>
       <li><h4>Sharding &#215; disaggregation</h4><p>Tensor-parallel sharding (parallel linears, vocab-parallel
         embeddings, sharded MoE and KV cache, NCCL collectives) is built in and set with a
         <code>tp_size</code> in the placement file, so one large component doesn't have to fit on one
@@ -511,7 +497,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
 <!-- §6 results -->
 <section class="section-pad" id="results">
   <div class="wrap narrow reveal">
-    <h2>Does it work? &mdash; Matching or beating specialized systems</h2>
+    <h2>Does it work? Matching or beating specialized systems</h2>
     <p>We instantiate M* on five real models and compare against the strongest specialized baseline for
       each.</p>
     <div class="tablewrap card reveal">
@@ -528,7 +514,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
         </tbody>
       </table>
     </div>
-    <p class="codecap">Table 2. Five models, five specialized baselines &mdash; M* matches or beats each. Benchmarks as of June 2026.</p>
+    <p class="codecap">Table 2. Five models, five specialized baselines. M* matches or beats each. Benchmarks as of June 2026.</p>
     <p>The wins come from the abstraction. For image generation and editing (Figure 5), M* runs BAGEL's
       three-way classifier-free guidance as a <code>Parallel</code> block spread across three GPUs, and
       finishes faster than every vLLM-Omni configuration: about 1.3&#215; lower end-to-end latency on
@@ -536,15 +522,14 @@ image_gen_cfg = <span class="fn">Sequential</span>([
       vLLM-Omni's best-tuned single-stage configuration, the editing margin is about 1.2&#215;.</p>
     <div class="callout">
       <p class="eyebrow">What is vLLM-Omni's &ldquo;single-stage&rdquo; config?</p>
-      <p style="margin:0">By default, vLLM-Omni runs BAGEL as two stages &mdash; a Thinker (text and
+      <p style="margin:0">By default, vLLM-Omni runs BAGEL as two stages: a Thinker (text and
         understanding, on vLLM's autoregressive engine) feeding a separate DiT stage for image generation,
-        with the conditioning KV cache shipped between them. The single-stage config collapses the whole
-        model &mdash; LLM, ViT, VAE, and DiT &mdash; into one diffusion process, eliminating that
+        with the conditioning KV cache shipped between them. The single-stage config collapses the whole model (LLM, ViT, VAE, and DiT) into one diffusion process, eliminating that
         cross-stage transfer: it matches the default on text-to-image (where the transferred text
         conditioning is small) but is much faster on editing (where the conditioning includes an encoded
         image). The catch is that text and understanding then run <em>inside the diffusion engine</em>
         rather than vLLM's AR engine, giving up continuous batching, token streaming, and paged-attention
-        KV management &mdash; a whole-model choice that speeds up editing at the expense of the text path.
+        KV management, a whole-model choice that speeds up editing at the expense of the text path.
         M* needs no such bargain: because a Walk names exactly the components a request uses,
         image-generation and understanding requests each execute the right way, with the engine
         optimizations intact.</p>
@@ -621,7 +606,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
     <h2>Coming soon</h2>
     <ul class="roadmap">
       <li><span class="ic">&#43;</span><span><b>More models, coming soon.</b> More omni models
-        (Ming-flash-omni-2.0, Qwen2.5-Omni), world models (Cosmos&nbsp;3), and more VLAs &mdash; among others. Want a
+        (Ming-flash-omni-2.0, Qwen2.5-Omni), world models (Cosmos&nbsp;3), and more VLAs, among others. Want a
         model supported? <a href="mailto:info@m-star.org">Get in touch</a> or
         <a href="https://github.com/mstar-project/mstar/issues">open a GitHub issue</a>.</span></li>
       <li><span class="ic">&#43;</span><span><b>More parallelism, everywhere.</b> Tensor-parallel sharding is
@@ -639,7 +624,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
 <section class="section-pad" id="next">
   <div class="wrap narrow reveal">
     <h2>What's next</h2>
-    <p>The bigger picture the Walk Graph opens up &mdash; three directions we are actively pursuing.</p>
+    <p>The bigger picture the Walk Graph opens up: three directions we are actively pursuing.</p>
     <ul class="roadmap">
       <li><span class="ic">&#8594;</span><span><b>SLO-aware placement and path-aware autoscaling.</b> Search
         automatically for a node-and-Walk &#8594; worker placement that meets an objective (throughput,
@@ -662,8 +647,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
 <section class="section-pad" id="try">
   <div class="wrap narrow reveal">
     <h2>Try M*</h2>
-    <p>Install with <code>pip install mstar-ai</code>, point it at a model with a placement config, and serve in
-      one command &mdash; see the <a href="https://docs.m-star.org/quickstart">quickstart</a>. Install links and
+    <p>Install with <code>pip install mstar-ai</code>, point it at a model with a placement config, and serve in one command (see the <a href="https://docs.m-star.org/quickstart">quickstart</a>). Install links and
       the citation are in <a href="/#start">Get the code</a>.</p>
   </div>
 </section>
@@ -674,8 +658,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
 <footer class="foot">
   <div class="wrap">
     <div class="small">
-      <span class="brand"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /><sup class="tm">&trade;</sup></span> &mdash; a universal serving system for
-      composite multimodal models.<br />Correspondence: <a href="mailto:info@m-star.org">info@m-star.org</a>
+      <span class="brand"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /><sup class="tm">&trade;</sup></span> A serving system for multimodal models.<br />Contact: <a href="mailto:info@m-star.org">info@m-star.org</a>
     </div>
     <div class="small">
       <a href="https://arxiv.org/abs/2606.12688">Paper</a> &nbsp;·&nbsp;
