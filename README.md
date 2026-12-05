@@ -17,7 +17,7 @@ python3 -m http.server 8080   # → http://localhost:8080
 
 | Path | Purpose |
 |------|---------|
-| `index.html` | Home page: banner, one card per tab, and "Get the code". Two color themes (Minimal / Bold) via the toggle in the top bar. |
+| `index.html` | Home page: banner, "Get started" and the citation. Light and dark themes via the switch in the top bar. |
 | `blog/` | Blog index (`blog/index.html`) and posts, one folder each. The launch post is `blog/introducing-m-star/index.html`. |
 | `models/`, `community/` | The Models and Community tabs. The Docs tab links to [docs.m-star.org](https://docs.m-star.org/). |
 | `blog.md` | The launch post as portable Markdown, and the **canonical text** (mirrors `blog/introducing-m-star/index.html`). |

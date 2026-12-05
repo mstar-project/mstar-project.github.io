@@ -1,4 +1,4 @@
-/* Theme switcher: persists Minimal/Bold choice. The initial data-theme is set
+/* Theme switcher: persists the Light/Dark choice (stored as minimal/bold). The initial data-theme is set
    by a tiny inline script in <head> to avoid a flash; this wires the buttons. */
 (function () {
   var KEY = "mstar-theme";
@@ -15,6 +15,6 @@
   });
   // sync button state on load
   document.addEventListener("DOMContentLoaded", function () {
-    apply(document.documentElement.getAttribute("data-theme") || "bold");
+    apply(document.documentElement.getAttribute("data-theme") || "minimal");
   });
 })();
