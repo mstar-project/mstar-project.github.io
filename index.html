@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width, initial-scale=1" />
 <title>M* (M-star): one engine for any-to-any models</title>
 <meta name="google-site-verification" content="Ym7WaMQx-4UrRha-HpIzbS3jEtvssnB0jWCc_DR_ZJc" />
-<meta name="description" content="M* (M-star) is an open-source serving engine that runs each multimodal model as a graph of its parts, so text, speech, image, video and robot models share one engine." />
+<meta name="description" content="M* (M-star) is an open-source serving engine that runs each multimodal model as a graph of its component parts, so text, speech, image, video and robot models share one engine." />
 <link rel="canonical" href="https://m-star.org/" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
@@ -13,7 +13,7 @@
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
 <meta property="og:title" content="M*: one engine for any-to-any models" />
-<meta property="og:description" content="M* serves each multimodal model as a graph of its parts and each request as a walk through it." />
+<meta property="og:description" content="M* serves each multimodal model as a graph of its component parts and each request as a walk through that graph." />
 <meta property="og:type" content="website" />
 <meta property="og:url" content="https://m-star.org/" />
 <meta property="og:image" content="https://m-star.org/assets/img/fig_system.png" />
@@ -55,9 +55,9 @@
   <div class="wrap hero-grid">
     <div class="hero-copy">
       <h1>One engine for <span class="nowrap">any-to-any</span> models</h1>
-      <p class="lead">M*<sup class="tm">&trade;</sup> runs each model as a graph of its parts and each request as a
-        walk through that graph. Every model shares the engine's batching, KV caching, CUDA graphs and GPU placement,
-        so a new model needs only its parts, not its own server.</p>
+      <p class="lead">M*<sup class="tm">&trade;</sup> runs each model as a graph of its component parts and each request as a
+        walk through that graph. The engine represents optimizations, like batching, KV caching, CUDA graphs and GPU placement,
+        using that graph so new models only need to define its own component parts and walks, not its own server.</p>
       <div class="btnrow">
         <a class="btn btn-primary" href="https://docs.m-star.org/quickstart">Get started</a>
         <a class="btn btn-ghost" href="https://github.com/mstar-project/mstar">GitHub</a>
@@ -77,7 +77,7 @@
   <div class="wrap feature">
     <div class="feature-copy">
       <h2>Split a model across GPUs</h2>
-      <p>A YAML file assigns each part to GPUs, so the same BAGEL code runs on one GPU or across several.</p>
+      <p>A configuration file (YAML) assigns each component part to GPUs, so the same code for BAGEL runs on one GPU or across several.</p>
       <p><a href="https://docs.m-star.org/serving">Configure a deployment &rarr;</a></p>
     </div>
     <div class="feature-body">
@@ -96,7 +96,7 @@
     </div>
     <div class="feature-copy" id="cite">
       <h2>Citation</h2>
-      <p>If you use M* in your research, please cite the paper.</p>
+      <p>If you use M* in your project or research, please cite our paper.</p>
 <pre class="cite" data-copy="@article{mstar2026,&#10;  title = {M*: A Modular, Extensible, Serving System for Multimodal Models},&#10;  author = {Atindra Jha and Naomi Sagan and Keisuke Kamahori and Irmak Sivgin and Rohan Sanda and Steven Gao and Mark Horowitz and Luke Zettlemoyer and Olivia Hsu and Jure Leskovec and Baris Kasikci and Stephanie Wang},&#10;  year = {2026},&#10;  eprint = {2606.12688},&#10;  archivePrefix = {arXiv},&#10;  primaryClass = {cs.LG}&#10;}"><span class="bl">@article{mstar2026,</span><span class="bl bf">title = {M*: A Modular, Extensible, Serving System for Multimodal Models},</span><span class="bl bf">author = {<span class="nw">Atindra Jha</span> and <span class="nw">Naomi Sagan</span> and <span class="nw">Keisuke Kamahori</span> and <span class="nw">Irmak Sivgin</span> and <span class="nw">Rohan Sanda</span> and <span class="nw">Steven Gao</span> and <span class="nw">Mark Horowitz</span> and <span class="nw">Luke Zettlemoyer</span> and <span class="nw">Olivia Hsu</span> and <span class="nw">Jure Leskovec</span> and <span class="nw">Baris Kasikci</span> and <span class="nw">Stephanie Wang</span>},</span><span class="bl bf">year = {2026},</span><span class="bl bf">eprint = {2606.12688},</span><span class="bl bf">archivePrefix = {arXiv},</span><span class="bl bf">primaryClass = {cs.LG}</span><span class="bl">}</span></pre>
     </div>
   </div>
