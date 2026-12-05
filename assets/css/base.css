@@ -103,6 +103,11 @@ a.brand:hover { text-decoration: none; }
 .linklist a:hover .ll-title { color: var(--accent); }
 .linklist .ll-title { font-weight: 600; font-size: 1.05rem; line-height: 1.4; }
 .linklist .ll-meta { color: var(--muted); font-size: .9rem; }
+/* optional icon before a card's title (Community page); the text after a wrap lines up with the title */
+.linklist .ll-icon { width: 18px; height: 18px; margin-right: 10px; vertical-align: -3px; color: var(--muted); }
+.linklist a:hover .ll-icon { color: var(--accent); }
+.linklist a:has(.ll-icon) .ll-meta { padding-left: 28px; }
+.sprite { position: absolute; overflow: hidden; }
 .page-hero .wrap { padding-top: 44px; padding-bottom: 36px; }
 .page-hero .lead { max-width: 62ch; margin-bottom: 0; }
 .page-hero .eyebrow { margin-bottom: .4em; }
