@@ -3,18 +3,18 @@
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>M* (M-star): A Modular, Extensible Serving System for Multimodal Models</title>
+<title>M* (M-star): one runtime for text, speech, image, video and robot models</title>
 <meta name="google-site-verification" content="Ym7WaMQx-4UrRha-HpIzbS3jEtvssnB0jWCc_DR_ZJc" />
-<meta name="description" content="M* (M-star) serves multimodal models as graphs of their parts, so one runtime serves text, speech, image, video and robot-action models." />
+<meta name="description" content="M* (M-star) is an open-source serving system that runs each multimodal model as a graph of its parts, so text, speech, image, video and robot models share one runtime." />
 <link rel="canonical" href="https://m-star.org/" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
 <link rel="icon" href="/assets/icons/favicon.svg" type="image/svg+xml" />
 <link rel="icon" href="/assets/icons/favicon-32.png" type="image/png" sizes="32x32" />
 <link rel="apple-touch-icon" href="/assets/icons/apple-touch-icon.png" />
 <link rel="manifest" href="/site.webmanifest" />
-<meta property="og:title" content="M*: One Serving System for Any-to-Any Multimodal Models" />
-<meta property="og:description" content="Composite models broke the single-loop assumption behind LLM serving. The Walk Graph fixes it." />
-<meta property="og:type" content="article" />
+<meta property="og:title" content="M*: one runtime for text, speech, image, video and robot models" />
+<meta property="og:description" content="M* serves each multimodal model as a graph of its parts and each request as a walk through it." />
+<meta property="og:type" content="website" />
 <meta property="og:url" content="https://m-star.org/" />
 <meta property="og:image" content="https://m-star.org/assets/img/fig_system.png" />
 <meta name="twitter:image" content="https://m-star.org/assets/img/fig_system.png" />
@@ -26,8 +26,9 @@
 <link rel="stylesheet" href="assets/css/base.css" />
 <link rel="stylesheet" href="assets/css/theme-minimal.css" />
 <link rel="stylesheet" href="assets/css/theme-bold.css" />
+<link rel="stylesheet" href="assets/css/figures.css" />
 <script defer src="assets/js/theme.js"></script>
-<script defer src="assets/js/animations.js"></script>
+<script defer src="assets/js/figures.js"></script>
 </head>
 <body>
 
@@ -52,69 +53,101 @@
   </div>
 </header>
 
-<!-- ===================== hero / hub ===================== -->
 <section class="hero">
-  <div class="wrap">
-    <div class="hero-grid">
-      <div>
-        <h1>M*<sup class="tm">&trade;</sup> (M-star): A Modular, Extensible Serving System for Multimodal Models</h1>
-        <p class="lead">Multimodal models are built from parts: encoders, language backbones, diffusion
-          loops and audio codecs. M* represents each model as a graph of those parts and each request as a
-          walk over it, so one runtime serves text, speech, image, video and robot-action models.</p>
-        <div class="btnrow">
-          <a class="btn btn-primary" href="https://arxiv.org/abs/2606.12688">Read the paper <span class="tag">arXiv</span></a>
-          <a class="btn btn-ghost" href="https://github.com/mstar-project/mstar">Code <span class="tag">GitHub</span></a>
-          <a class="btn btn-ghost" href="https://docs.m-star.org/">Docs <span class="tag">guide</span></a>
-        </div>
+  <div class="wrap hero-grid">
+    <div class="hero-copy">
+      <p class="eyebrow">Open source &middot; NeurIPS 2026</p>
+      <h1>One runtime for text, speech, image, video and robot models</h1>
+      <p class="lead">Multimodal models are built from parts: encoders, language backbones, diffusion loops and
+        audio codecs. M*<sup class="tm">&trade;</sup> serves each model as a graph of those parts and each request as
+        a walk through it, so 33 model families share the same scheduler, KV cache and CUDA graph capture.</p>
+      <div class="btnrow">
+        <a class="btn btn-primary" href="https://docs.m-star.org/quickstart">Get started</a>
+        <a class="btn btn-ghost" href="https://github.com/mstar-project/mstar">GitHub</a>
+        <a class="btn btn-ghost" href="https://arxiv.org/abs/2606.12688">Paper</a>
       </div>
-      <div class="diagram" aria-label="Animated walk-graph diagram">
-        <svg id="heroflow" viewBox="0 0 760 300" role="img" aria-label="A request walking a model's computation graph">
-          <defs>
-            <marker id="arrow" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
-              <path d="M0,0 L7,3 L0,6 Z" fill="var(--edge)"></path>
-            </marker>
-          </defs>
-          <!-- edges -->
-          <path class="edge" id="hfe-text" marker-end="url(#arrow)" d="M144,67 C 215,80 235,140 278,150"></path>
-          <path class="edge" id="hfe-vit"  marker-end="url(#arrow)" d="M144,221 C 215,205 235,168 278,160"></path>
-          <path class="edge" id="hfe-flow" marker-end="url(#arrow)" d="M420,144 C 470,120 482,90 518,72"></path>
-          <path class="edge" id="hfe-vae"  marker-end="url(#arrow)" d="M605,98 L605,194"></path>
-          <path class="edge" id="hfe-dec"  marker-end="url(#arrow)" d="M330,120 C 322,84 384,84 374,118"></path>
-          <text class="sub" x="392" y="104">decode</text>
-          <text class="sub" x="676" y="225" text-anchor="start">&#8594; image</text>
-          <!-- nodes -->
-          <g class="node n-enc" id="hf-text"><rect x="24" y="42" width="120" height="50" rx="10"></rect><text x="84" y="66" text-anchor="middle">Text</text><text x="84" y="82" text-anchor="middle">encoder</text></g>
-          <g class="node n-enc" id="hf-vit"><rect x="24" y="196" width="120" height="50" rx="10"></rect><text x="84" y="220" text-anchor="middle">ViT</text><text x="84" y="236" text-anchor="middle">encoder</text></g>
-          <g class="node n-bb" id="hf-llm"><rect x="280" y="120" width="140" height="60" rx="11"></rect><text x="350" y="147" text-anchor="middle">LLM</text><text x="350" y="165" text-anchor="middle" class="sub">backbone</text></g>
-          <g class="node n-bb" id="hf-flow"><rect x="520" y="44" width="170" height="52" rx="11"></rect><text x="605" y="68" text-anchor="middle">image_gen</text><text x="605" y="84" text-anchor="middle" class="sub">flow loop &#215;50</text></g>
-          <g class="node n-dec" id="hf-vae"><rect x="545" y="196" width="120" height="50" rx="10"></rect><text x="605" y="220" text-anchor="middle">VAE</text><text x="605" y="236" text-anchor="middle">decoder</text></g>
-        </svg>
-        <p class="diagram-cap" id="hero-cap">A request walks the graph.</p>
-        <div class="legend">
-          <span><i style="background:var(--node-encoder);border-color:var(--node-encoder-bd)"></i>Encoder</span>
-          <span><i style="background:var(--node-backbone);border-color:var(--node-backbone-bd)"></i>Backbone</span>
-          <span><i style="background:var(--node-decoder);border-color:var(--node-decoder-bd)"></i>Decoder</span>
-        </div>
-      </div>
+      <p class="hero-note">Apache-2.0. Built at Stanford, the University of Washington and Carnegie Mellon.</p>
+    </div>
+    <div class="hero-figure">
+      <div data-figure="walks" data-props='{"animate":true,"caption":"Two BAGEL requests on the same three nodes. Each walk sits under the node it runs on."}'><figure class="mfig-wrap mfig-animate" style="--steps:7;"><div class="mfig"><div style="width:max-content;margin:0 auto;"><div style="display:grid;grid-template-columns:102px 28px 132px 28px 102px 28px 44px;align-items:center;padding-bottom:14px;border-bottom:1px solid var(--fig-rule);"><div style="display:flex;justify-content:center;"><span class="mfig-node" data-role="enc">vit_encoder</span></div><div></div><div style="display:flex;justify-content:center;"><span class="mfig-node" data-role="llm">LLM</span></div><div></div><div style="display:flex;justify-content:center;"><span class="mfig-node" data-role="dec">vae_decoder</span></div><div></div><div></div></div><div style="padding-top:16px;"><div style="font-weight:600;font-size:13.5px;margin-bottom:10px;">Image question</div><div style="display:grid;grid-template-columns:102px 28px 132px 28px 102px 28px 44px;align-items:start;"><div style="display:flex;flex-direction:column;gap:6px;align-self:start;margin-top:0px;"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="mfig-step" style="--seq:0;display:flex;align-items:center;justify-content:center;width:100%;height:28px;box-sizing:border-box;padding:0 6px;border-radius:6px;border:1px solid var(--fig-enc);background:var(--fig-enc-tint);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;white-space:nowrap;">prefill_vit</span></div></div><div style="align-self:start;margin-top:9px;display:flex;justify-content:center;"><svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style="display:block;"><line x1="0" y1="5" x2="12" y2="5" stroke="var(--fig-wire)" stroke-width="1.25"></line><path d="M18 5 L11.5 1.75 L11.5 8.25 Z" fill="var(--fig-wire)"></path></svg></div><div style="display:flex;flex-direction:column;gap:6px;align-self:start;margin-top:0px;"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="mfig-step" style="--seq:1;display:flex;align-items:center;justify-content:center;width:100%;height:28px;box-sizing:border-box;padding:0 6px;border-radius:6px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;white-space:nowrap;">prefill_vit</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="mfig-step" style="--seq:2;display:flex;align-items:center;justify-content:center;width:100%;height:28px;box-sizing:border-box;padding:0 6px;border-radius:6px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;white-space:nowrap;">prefill_text</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="mfig-step" style="--seq:3;display:flex;align-items:center;justify-content:center;width:100%;height:28px;box-sizing:border-box;padding:0 6px;border-radius:6px;border:1px dashed var(--fig-wire);background:var(--fig-llm-tint);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;white-space:nowrap;">decode</span><span class="mfig-wire" style="font-size:11.5px;white-space:nowrap;">loops until the end</span></div></div><div style="align-self:start;margin-top:77px;display:flex;justify-content:center;"><svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style="display:block;"><line x1="0" y1="5" x2="12" y2="5" stroke="var(--fig-wire)" stroke-width="1.25"></line><path d="M18 5 L11.5 1.75 L11.5 8.25 Z" fill="var(--fig-wire)"></path></svg></div><div class="mfig-muted" style="align-self:start;margin-top:68px;height:28px;display:flex;align-items:center;font-size:13px;">text</div></div></div><div style="padding-top:16px;"><div style="font-weight:600;font-size:13.5px;margin-bottom:10px;">Image generation</div><div style="display:grid;grid-template-columns:102px 28px 132px 28px 102px 28px 44px;align-items:start;"><div style="display:flex;flex-direction:column;gap:6px;align-self:start;margin-top:0px;"></div><div></div><div style="display:flex;flex-direction:column;gap:6px;align-self:start;margin-top:0px;"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="mfig-step" style="--seq:4;display:flex;align-items:center;justify-content:center;width:100%;height:28px;box-sizing:border-box;padding:0 6px;border-radius:6px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;white-space:nowrap;">prefill_text</span></div><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="mfig-step" style="--seq:5;display:flex;align-items:center;justify-content:center;width:100%;height:28px;box-sizing:border-box;padding:0 6px;border-radius:6px;border:1px dashed var(--fig-wire);background:var(--fig-llm-tint);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;white-space:nowrap;">image_gen</span><span class="mfig-wire" style="font-size:11.5px;white-space:nowrap;">loops once per step</span></div></div><div style="align-self:start;margin-top:43px;display:flex;justify-content:center;"><svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style="display:block;"><line x1="0" y1="5" x2="12" y2="5" stroke="var(--fig-wire)" stroke-width="1.25"></line><path d="M18 5 L11.5 1.75 L11.5 8.25 Z" fill="var(--fig-wire)"></path></svg></div><div style="display:flex;flex-direction:column;gap:6px;align-self:start;margin-top:34px;"><div style="display:flex;flex-direction:column;align-items:center;gap:3px;"><span class="mfig-step" style="--seq:6;display:flex;align-items:center;justify-content:center;width:100%;height:28px;box-sizing:border-box;padding:0 6px;border-radius:6px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);font-family:ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;font-size:12px;white-space:nowrap;">image_gen</span></div></div><div style="align-self:start;margin-top:43px;display:flex;justify-content:center;"><svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style="display:block;"><line x1="0" y1="5" x2="12" y2="5" stroke="var(--fig-wire)" stroke-width="1.25"></line><path d="M18 5 L11.5 1.75 L11.5 8.25 Z" fill="var(--fig-wire)"></path></svg></div><div class="mfig-muted" style="align-self:start;margin-top:34px;height:28px;display:flex;align-items:center;font-size:13px;">image</div></div></div></div></div><figcaption class="mfig-caption">Two BAGEL requests on the same three nodes. Each walk sits under the node it runs on.</figcaption></figure></div><!-- /figure -->
     </div>
   </div>
 </section>
 
 <main>
 
+<section class="section-pad">
+  <div class="wrap">
+    <div class="section-head">
+      <h2>33 model families on one engine</h2>
+      <a href="https://docs.m-star.org/models">All supported models &rarr;</a>
+    </div>
+    <ul class="logos">
+      <li><a href="https://docs.m-star.org/models/qwen3-omni"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/6215ca5692c0ecfba9186921/hrRM50-6XcdWgg2AKpENG.jpeg" alt="" width="40" height="40" loading="lazy" /><span class="m">Qwen3-Omni</span><span class="v">Qwen</span></a></li>
+      <li><a href="https://docs.m-star.org/models/bagel"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/6535c9e88bde2fae19b6fb25/flkDUqd_YEuFsjeNET3r-.png" alt="" width="40" height="40" loading="lazy" /><span class="m">BAGEL</span><span class="v">ByteDance Seed</span></a></li>
+      <li><a href="https://docs.m-star.org/models/glm"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/62dc173789b4cf157d36ebee/i_pxzM2ZDo3Ub-BEgIkE9.png" alt="" width="40" height="40" loading="lazy" /><span class="m">GLM-5.3-Flash</span><span class="v">Z.ai</span></a></li>
+      <li><a href="https://docs.m-star.org/models/command-a-plus"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/1678549441248-5e70f6048ce3c604d78fe133.png" alt="" width="40" height="40" loading="lazy" /><span class="m">Command A+</span><span class="v">Cohere Labs</span></a></li>
+      <li><a href="https://docs.m-star.org/models/phi4mm"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/1583646260758-5e64858c87403103f9f1055d.png" alt="" width="40" height="40" loading="lazy" /><span class="m">Phi-4-multimodal</span><span class="v">Microsoft</span></a></li>
+      <li><a href="https://docs.m-star.org/models/muse-glimmer"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/646cf8084eefb026fb8fd8bc/oCTqufkdTkjyGodsx1vo1.png" alt="" width="40" height="40" loading="lazy" /><span class="m">Muse Glimmer</span><span class="v">Meta</span></a></li>
+      <li><a href="https://docs.m-star.org/models/whisper-qwen-asr"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/68783facef79a05727260de3/UPX5RQxiPGA-ZbBmArIKq.png" alt="" width="40" height="40" loading="lazy" /><span class="m">Whisper</span><span class="v">OpenAI</span></a></li>
+      <li><a href="https://docs.m-star.org/models/cosmos3"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/65df9200dc3292a8983e5017/Vs5FPVCH-VZBipV3qKTuy.png" alt="" width="40" height="40" loading="lazy" /><span class="m">Cosmos3</span><span class="v">NVIDIA</span></a></li>
+      <li><a href="https://docs.m-star.org/models/flux-z-image"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/633f7a8f4be90e06da248e0f/m5YoF33abJ09vcwFxt1Mj.png" alt="" width="40" height="40" loading="lazy" /><span class="m">FLUX.2 klein</span><span class="v">Black Forest Labs</span></a></li>
+      <li><a href="https://docs.m-star.org/models/wan22"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/67b610677ea7952def8b29c6/N6jQbbeaa_FcUY-wI1dgG.png" alt="" width="40" height="40" loading="lazy" /><span class="m">Wan2.2</span><span class="v">Wan-AI</span></a></li>
+      <li><a href="https://docs.m-star.org/models/ltx2-5"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/669524bcbcd81f395e8f60f6/0ynfqKEWMh_dn3h4ff1K5.png" alt="" width="40" height="40" loading="lazy" /><span class="m">LTX-2.5</span><span class="v">Lightricks</span></a></li>
+      <li><a href="https://docs.m-star.org/models/fish-s2-pro"><img src="https://cdn-avatars.huggingface.co/v1/production/uploads/63124e13b843665ddc69837a/OwWIs3RNzXAdv4aSrV_xQ.png" alt="" width="40" height="40" loading="lazy" /><span class="m">Fish Audio S2-Pro</span><span class="v">Fish Audio</span></a></li>
+    </ul>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="wrap feature">
+    <div class="feature-copy">
+      <h2>Each node gets its own GPUs</h2>
+      <p>The deployment YAML maps a model's nodes to GPUs. The same BAGEL code runs on one GPU, on two with the
+        encoders split off, or with each guidance branch on its own GPU. Only the YAML changes.</p>
+      <p><a href="https://docs.m-star.org/serving">Configure a deployment &rarr;</a></p>
+    </div>
+    <div class="feature-body">
+      <div data-figure="placement" data-props='{"caption":"Four BAGEL deployments from the configs directory."}'><figure class="mfig-wrap"><div class="mfig"><div class="mfig-controls" role="group" aria-label="Deployment" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));"><button type="button" class="mfig-button" aria-pressed="true">One GPU</button><button type="button" class="mfig-button" aria-pressed="false">LLM on its own GPU</button><button type="button" class="mfig-button" aria-pressed="false">Prefill and decode apart</button><button type="button" class="mfig-button" aria-pressed="false">One GPU per guidance branch</button></div><div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:12px;"><div style="min-height:168px;padding:12px 12px 14px;border:1px solid var(--fig-rule);border-radius:10px;"><div class style="font-size:13px;font-weight:600;margin-bottom:10px;">rank 0<span class="mfig-muted" style="font-weight:400;"> · GPU 0</span></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;"><span class="mfig-node" data-role="enc">vit_encoder</span><span class="mfig-node" data-role="enc">vae_encoder</span><span class="mfig-node" data-role="dec">vae_decoder</span><span class="mfig-node" data-role="llm">LLM</span></div></div><div style="min-height:168px;padding:12px 12px 14px;border:1px dashed var(--fig-rule);border-radius:10px;"><div class="mfig-muted" style="font-size:13px;font-weight:600;margin-bottom:10px;">rank 1<span class="mfig-muted" style="font-weight:400;"> · GPU 1</span></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;"><span class="mfig-muted" style="font-size:12.5px;">unused</span></div></div><div style="min-height:168px;padding:12px 12px 14px;border:1px dashed var(--fig-rule);border-radius:10px;"><div class="mfig-muted" style="font-size:13px;font-weight:600;margin-bottom:10px;">rank 2<span class="mfig-muted" style="font-weight:400;"> · GPU 2</span></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;"><span class="mfig-muted" style="font-size:12.5px;">unused</span></div></div></div><div style="margin-top:18px;"><div class="mfig-muted mfig-mono" style="font-size:12px;margin-bottom:6px;">node_groups in configs/bagel_single_gpu.yaml</div><pre class="mfig-mono" style="margin:0px;padding:10px 12px;border:1px solid var(--fig-rule);border-radius:8px;background:transparent;color:var(--fig-ink);font-size:12px;line-height:1.55;overflow-x:auto;">node_groups:
+  - node_names: [vit_encoder]
+    ranks: [0]
+  - node_names: [vae_encoder, vae_decoder]
+    ranks: [0]
+  - node_names: [LLM]
+    ranks: [0]</pre></div></div><figcaption class="mfig-caption">Four BAGEL deployments from the configs directory.</figcaption></figure></div><!-- /figure -->
+    </div>
+  </div>
+</section>
+
+<section class="section-pad">
+  <div class="wrap feature">
+    <div class="feature-copy">
+      <h2>Audio starts before generation ends</h2>
+      <p>A node can pass its output to the next node while it is still producing it. Orpheus's language model sends
+        audio tokens to its decoder in windows of frames, so the first audio leaves after 4 frames.</p>
+      <p><a href="https://docs.m-star.org/architecture">How a request runs &rarr;</a></p>
+    </div>
+    <div class="feature-body">
+      <div data-figure="streaming" data-props='{"caption":"An Orpheus request, frame by frame."}'><figure class="mfig-wrap"><div class="mfig"><div style="width:max-content;margin:0 auto;"><div class="mfig-controls" style="align-items:center;gap:12px;"><button type="button" class="mfig-button" aria-pressed="false">Replay</button><input type="range" min="0" max="28" value="28" aria-label="Frames generated" style="width:150px;accent-color:var(--fig-wire);"/><span class="mfig-muted" style="font-size:12.5px;font-variant-numeric:tabular-nums;">28 of 28 frames, 9 decoder runs</span></div><div style="font-weight:600;font-size:14px;margin-bottom:8px;">LLM</div><div style="position:relative;height:22px;width:445px;"><div style="position:absolute;left:0px;width:61px;top:0px;"><div class="mfig-wire" style="font-size:12px;text-align:center;white-space:nowrap;">4 frames</div><div style="height:5px;margin-top:2px;border-top:1px solid var(--fig-wire);border-left:1px solid var(--fig-wire);border-right:1px solid var(--fig-wire);"></div></div><div style="position:absolute;left:64px;width:93px;top:0px;"><div class="mfig-wire" style="font-size:12px;text-align:center;white-space:nowrap;">then every 2</div><div style="height:5px;margin-top:2px;border-top:1px solid var(--fig-wire);border-left:1px solid var(--fig-wire);border-right:1px solid var(--fig-wire);"></div></div><div style="position:absolute;left:160px;width:253px;top:0px;"><div class="mfig-wire" style="font-size:12px;text-align:center;white-space:nowrap;">then every 4</div><div style="height:5px;margin-top:2px;border-top:1px solid var(--fig-wire);border-left:1px solid var(--fig-wire);border-right:1px solid var(--fig-wire);"></div></div><div style="position:absolute;left:416px;width:29px;top:0px;"><div class="mfig-wire" style="font-size:12px;text-align:center;white-space:nowrap;">flush</div><div style="height:5px;margin-top:2px;border-top:1px solid var(--fig-wire);border-left:1px solid var(--fig-wire);border-right:1px solid var(--fig-wire);"></div></div></div><div style="display:grid;grid-template-columns:repeat(28, 13px);column-gap:3px;margin-top:4px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div><div style="height:22px;border-radius:3px;border:1px solid var(--fig-llm);background:var(--fig-llm-tint);"></div></div><div style="display:grid;grid-template-columns:repeat(28, 13px);column-gap:3px;height:30px;"><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div><div style="display:flex;justify-content:center;"></div><div style="display:flex;justify-content:center;"><div style="width:0px;height:100%;border-left:1px dashed var(--fig-wire);"></div></div></div><div style="font-weight:600;font-size:14px;margin-bottom:8px;">SNAC decoder</div><div style="display:grid;grid-template-columns:repeat(28, 13px);column-gap:3px;"><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div><div style="height:22px;"></div><div style="height:22px;"><div style="height:22px;border-radius:3px;border:1px solid var(--fig-dec);background:var(--fig-dec-tint);"></div></div></div><div style="display:flex;justify-content:space-between;margin-top:10px;font-size:12.5px;"><span class>first audio after frame 4</span><span class="mfig-muted">1 frame = 7 tokens = 85 ms of audio</span></div></div></div><figcaption class="mfig-caption">An Orpheus request, frame by frame.</figcaption></figure></div><!-- /figure -->
+    </div>
+  </div>
+</section>
+
 <section class="section-pad" id="start">
-  <div class="wrap narrow reveal">
-    <h2>Get started</h2>
-    <p>Install M* with the extra for your model, then serve it:</p>
+  <div class="wrap feature">
+    <div class="feature-copy">
+      <h2>Get started</h2>
+      <p>Install M* with the extra for your model, then serve it. The <a href="https://docs.m-star.org/quickstart">quickstart</a>
+        sends it a first request, and the <a href="https://docs.m-star.org/models">supported models</a> page has the
+        command for every model.</p>
+      <p>Questions and model requests go to <a href="https://github.com/mstar-project/mstar/issues">GitHub issues</a>
+        or <a href="https://discord.gg/9J2NgcHGPq">Discord</a>.</p>
+    </div>
+    <div class="feature-body">
 <pre><code>uv pip install --torch-backend=auto 'mstar-ai[bagel]'
 mstar serve bagel --host 127.0.0.1 --gpus 0</code></pre>
-    <p>The <a href="https://docs.m-star.org/quickstart">quickstart</a> sends it a first request, and the
-      <a href="https://docs.m-star.org/models">supported models</a> page has the command for every model.
-      Questions and model requests go to <a href="https://github.com/mstar-project/mstar/issues">GitHub issues</a>
-      or <a href="https://discord.gg/9J2NgcHGPq">Discord</a>.</p>
-
-    <h3>Cite</h3>
-    <p>If you build on M*, please cite the <a href="https://arxiv.org/abs/2606.12688">paper</a>:</p>
+    <details class="cite">
+      <summary>Cite M*</summary>
 <pre class="cite">@article{mstar2026,
   title     = {M*: A Modular, Extensible, Serving System for Multimodal Models},
   author    = {Atindra Jha and Naomi Sagan and Keisuke Kamahori and
@@ -126,6 +159,8 @@ mstar serve bagel --host 127.0.0.1 --gpus 0</code></pre>
   archivePrefix = {arXiv},
   primaryClass = {cs.LG}
 }</pre>
+    </details>
+    </div>
   </div>
 </section>
 
