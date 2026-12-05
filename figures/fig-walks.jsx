@@ -2,7 +2,7 @@
 
 // Two BAGEL requests over the same three nodes, for Why M*:
 //
-//   <WalksFigure caption="..." />
+//   <WalksFigure model="BAGEL" caption="..." />
 //
 // Each node is drawn once, as a column. A request is a row, and its walks, named as in
 // mstar/model/bagel, sit in the column of the node they run on, so both rows visibly
@@ -10,7 +10,7 @@
 // evaluates each snippet on its own, so the pieces sit inside the component. Styles
 // are in style.css (.mfig).
 
-export const WalksFigure = ({ caption, animate = false }) => {
+export const WalksFigure = ({ model, caption, animate = false }) => {
   const nodes = [
     { name: "vit_encoder", role: "enc" },
     { name: "LLM", role: "llm" },
@@ -151,6 +151,7 @@ export const WalksFigure = ({ caption, animate = false }) => {
     <figure className={animate ? "mfig-wrap mfig-walks mfig-animate" : "mfig-wrap mfig-walks"} style={animate ? { "--steps": steps } : undefined}>
       <div className="mfig">
         <div style={{ width: "max-content", margin: "0 auto" }}>
+          {model && <div style={{ fontWeight: 600, fontSize: 15, marginBottom: 12 }}>{model}</div>}
           <div style={{ display: "grid", gridTemplateColumns: COLS, alignItems: "center", paddingBottom: 14, borderBottom: "1px solid var(--fig-rule)" }}>
             {header}
           </div>
