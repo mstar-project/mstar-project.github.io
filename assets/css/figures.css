@@ -14,6 +14,8 @@
   --fig-muted: #6b7280;
   --fig-rule: #e6e8eb;
   --fig-wire: #3b78bd;
+  --fig-glow: rgba(59, 120, 189, 0.75);
+  --fig-glow-0: rgba(59, 120, 189, 0);
   --fig-grid: #eef0f2;
   --fig-enc: #3d8a39;
   --fig-enc-tint: rgba(61, 138, 57, 0.07);
@@ -42,6 +44,8 @@ html[data-theme="bold"] .mfig {
   --fig-muted: #959ca5;
   --fig-rule: #24272b;
   --fig-wire: #82bbe8;
+  --fig-glow: rgba(130, 187, 232, 0.7);
+  --fig-glow-0: rgba(130, 187, 232, 0);
   --fig-grid: #1b1e21;
   --fig-enc: #63ae4c;
   --fig-enc-tint: rgba(99, 174, 76, 0.1);
@@ -165,6 +169,32 @@ html[data-theme="bold"] .mfig {
 }
 @media (prefers-reduced-motion: reduce) {
   .mfig-animate .mfig-step { animation: none; }
+}
+
+/* The hero graph (fig-graph.jsx): on each beat a walk's pill and the parts of the graph it runs
+   on flash and fade with the same ring, glow and timing as the walks figure's steps. Each
+   keyframe has two copies so the next beat restarts it on a part lit the beat before. */
+.mfig-graph .mfig-pulse-a { animation: mfig-pill-a 1.15s ease both; }
+.mfig-graph .mfig-pulse-b { animation: mfig-pill-b 1.15s ease both; }
+.mfig-graph g.mfig-pulse-a { animation-name: mfig-glow-a; }
+.mfig-graph g.mfig-pulse-b { animation-name: mfig-glow-b; }
+.mfig-graph g.mfig-pulse-a :is(rect, line, .mfig-stroke) { animation: mfig-ring-a 1.15s ease both; }
+.mfig-graph g.mfig-pulse-b :is(rect, line, .mfig-stroke) { animation: mfig-ring-b 1.15s ease both; }
+@keyframes mfig-pill-a {
+  0%, 100% { border-color: var(--pill-c); box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; }
+  19%, 69% { border-color: var(--fig-wire); box-shadow: 0 0 0 1.5px var(--fig-wire), 0 0 18px 4px color-mix(in srgb, var(--fig-wire) 55%, transparent); }
+}
+@keyframes mfig-pill-b {
+  0%, 100% { border-color: var(--pill-c); box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; }
+  19%, 69% { border-color: var(--fig-wire); box-shadow: 0 0 0 1.5px var(--fig-wire), 0 0 18px 4px color-mix(in srgb, var(--fig-wire) 55%, transparent); }
+}
+/* Both ends are the glow's own blue at zero alpha, so it fades in blue rather than through gray. */
+@keyframes mfig-glow-a { 0%, 100% { filter: drop-shadow(0 0 0 var(--fig-glow-0)); } 19%, 69% { filter: drop-shadow(0 0 6px var(--fig-glow)); } }
+@keyframes mfig-glow-b { 0%, 100% { filter: drop-shadow(0 0 0 var(--fig-glow-0)); } 19%, 69% { filter: drop-shadow(0 0 6px var(--fig-glow)); } }
+@keyframes mfig-ring-a { 19%, 69% { stroke: var(--fig-wire); stroke-width: 2.25px; } }
+@keyframes mfig-ring-b { 19%, 69% { stroke: var(--fig-wire); stroke-width: 2.25px; } }
+@media (prefers-reduced-motion: reduce) {
+  .mfig-graph .mfig-pulse-a, .mfig-graph .mfig-pulse-b, .mfig-graph .mfig-pulse-a *, .mfig-graph .mfig-pulse-b * { animation: none; }
 }
 
 /* Phones: the placement figure stacks its ranks and the streaming strip narrows its cells. */

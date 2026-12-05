@@ -8,21 +8,21 @@ import { useState, useEffect } from "preact/hooks";
 // and edges its walks run on and dims the rest: an image question runs vit_encoder and
 // the LLM, an image generation runs the LLM and vae_decoder, and vae_encoder (used by
 // image edits) stays dim in both. Every edge is vertical, so each arrow keeps the same
-// gap to the boxes it joins. With animate, each walk's nodes and edges glow in turn, then
-// the figure moves to the next request; a click on a request jumps to it and the cycle
-// carries on. Nothing moves for a reader who prefers reduced motion. Styles are in
-// figures.css (.mfig).
+// gap to the boxes it joins. The request's walks sit under the graph as pills, as in the
+// walks figure. With animate, each walk's pill and the parts of the graph it runs on flash
+// together, one beat apart, then the figure moves to the next request; a click on a request
+// jumps to it and the cycle carries on. The LLM runs every walk, so its box doesn't flash.
+// Nothing moves for a reader who prefers reduced motion. Styles are in figures.css (.mfig).
 
 const REQUESTS = [
   {
     key: "question",
     label: "Image question",
     on: ["imgIn", "forkL", "vit", "vit2llm", "textIn", "llm", "textOut"],
-    loop: "decode",
     walks: [
-      { name: "prefill_vit", parts: ["imgIn", "forkL", "vit", "vit2llm", "llm"] },
-      { name: "prefill_text", parts: ["textIn", "llm"] },
-      { name: "decode", parts: ["llm", "loop", "textOut"] },
+      { name: "prefill_vit", parts: ["imgIn", "forkL", "vit", "vit2llm"] },
+      { name: "prefill_text", parts: ["textIn"] },
+      { name: "decode", loop: "until the end", parts: ["loop", "textOut"] },
     ],
     out: "text",
   },
@@ -30,10 +30,9 @@ const REQUESTS = [
     key: "generation",
     label: "Image generation",
     on: ["textIn", "llm", "llm2dec", "dec", "imgOut"],
-    loop: "image_gen",
     walks: [
-      { name: "prefill_text", parts: ["textIn", "llm"] },
-      { name: "image_gen", parts: ["llm", "loop", "llm2dec", "dec", "imgOut"] },
+      { name: "prefill_text", parts: ["textIn"] },
+      { name: "image_gen", loop: "once per step", parts: ["loop", "llm2dec", "dec", "imgOut"] },
     ],
     out: "image",
   },
@@ -52,42 +51,41 @@ const ROLE = {
   dec: ["var(--fig-dec)", "var(--fig-dec-tint)"],
 };
 
-// A part of the graph glows while the walk that runs on it does, the way the old walks figure
-// lit each walk. These helpers live outside the component so a re-render updates their
-// elements in place and the transitions run.
-const GLOW = "drop-shadow(0 0 7px color-mix(in srgb, var(--fig-wire) 70%, transparent))";
-const EASE = "stroke .3s ease, stroke-width .3s ease, filter .3s ease, fill .3s ease";
-const wire = (glow) => ({ stroke: "var(--fig-wire)", strokeWidth: glow ? 2.25 : 1.25, fill: "none", filter: glow ? GLOW : "none", transition: EASE });
-const head = (glow) => ({ fill: "var(--fig-wire)", filter: glow ? GLOW : "none", transition: EASE });
+// These helpers live outside the component so a re-render updates their elements in
+// place, and the transitions and animations run.
+const wire = { stroke: "var(--fig-wire)", strokeWidth: 1.25, fill: "none" };
+const head = { fill: "var(--fig-wire)" };
 // A downward arrow whose tip stops at y1.
-const Down = ({ x, y0, y1, glow }) => (
+const Down = ({ x, y0, y1 }) => (
   <g>
-    <line x1={x} y1={y0} x2={x} y2={y1 - 6} style={wire(glow)} />
-    <path d={`M${x} ${y1} L${x - 3.25} ${y1 - 6.5} L${x + 3.25} ${y1 - 6.5} Z`} style={head(glow)} />
+    <line x1={x} y1={y0} x2={x} y2={y1 - 6} style={wire} />
+    <path d={`M${x} ${y1} L${x - 3.25} ${y1 - 6.5} L${x + 3.25} ${y1 - 6.5} Z`} style={head} />
   </g>
 );
-const Frame = ({ x, y, w, h, role, glow }) => (
-  <rect x={x} y={y} width={w} height={h} rx="6" style={{
-    fill: ROLE[role][1], stroke: glow ? "var(--fig-wire)" : ROLE[role][0], strokeWidth: glow ? 2 : 1.25,
-    filter: glow ? GLOW : "none", transition: EASE,
-  }} />
-);
-const Box = ({ x, y, w, h, role, label, glow }) => (
+// The tint is mostly transparent, so an opaque base keeps a flashing box's glow from showing through it.
+const Box = ({ x, y, w, h, role, label }) => (
   <g>
-    <Frame x={x} y={y} w={w} h={h} role={role} glow={glow} />
+    <rect x={x} y={y} width={w} height={h} rx="6" style={{ fill: "var(--fig-bg)" }} />
+    <rect x={x} y={y} width={w} height={h} rx="6" style={{ fill: ROLE[role][1], stroke: ROLE[role][0], strokeWidth: 1.25 }} />
     <text x={x + w / 2} y={y + h / 2} text-anchor="middle" dominant-baseline="central" style={{ fill: "var(--fig-ink)", fontFamily: MONO, fontSize: 12 }}>
       {label}
     </text>
   </g>
 );
-const Label = ({ x, y, glow, children }) => (
-  <text x={x} y={y} text-anchor="middle" dominant-baseline="central"
-    style={{ fill: glow ? "var(--fig-wire)" : "var(--fig-muted)", fontSize: 13, transition: EASE }}>{children}</text>
+const Label = ({ x, y, children }) => (
+  <text x={x} y={y} text-anchor="middle" dominant-baseline="central" style={{ fill: "var(--fig-muted)", fontSize: 13 }}>{children}</text>
+);
+const Arrow = () => (
+  <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style={{ display: "block" }}>
+    <line x1="0" y1="5" x2="12" y2="5" stroke="var(--fig-wire)" stroke-width="1.25" />
+    <path d="M18 5 L11.5 1.75 L11.5 8.25 Z" fill="var(--fig-wire)" />
+  </svg>
 );
 
-// One beat per walk and one with nothing lit, then the next request.
+// One beat per walk, then two quiet beats so the last flash fades before the next request.
 const STEP_MS = 900;
-const BEATS = REQUESTS.map((r) => r.walks.length + 1);
+const QUIET = 2;
+const BEATS = REQUESTS.map((r) => r.walks.length + QUIET);
 const CYCLE = BEATS.reduce((a, b) => a + b, 0);
 const startOf = (i) => BEATS.slice(0, i).reduce((a, b) => a + b, 0);
 const at = (tick) => {
@@ -98,6 +96,7 @@ const at = (tick) => {
   }
   return [0, 0];
 };
+const PILL = 28;
 
 export const GraphFigure = ({ model, caption, animate = false }) => {
   const [tick, setTick] = useState(0);
@@ -116,12 +115,16 @@ export const GraphFigure = ({ model, caption, animate = false }) => {
   const [which, step] = at(tick);
   const req = REQUESTS[which];
   const on = new Set(req.on);
-  const lit = new Set(moving && step < req.walks.length ? req.walks[step].parts : []);
-  const fade = (id) => ({ opacity: on.has(id) ? 1 : 0.22, transition: "opacity .35s ease" });
-  const glow = (id) => lit.has(id);
+  const walk = moving && step < req.walks.length ? req.walks[step] : null;
+  const lit = new Set(walk ? walk.parts : []);
+  // Two class names for one animation, alternating by beat, restart it on a part lit twice in a row.
+  const pulseClass = tick % 2 ? "mfig-pulse-b" : "mfig-pulse-a";
+  const part = (id) => ({
+    className: lit.has(id) ? pulseClass : undefined,
+    style: { opacity: on.has(id) ? 1 : 0.22, transition: "opacity .35s ease" },
+  });
 
   const FORK = 130;   // where the image input splits towards the two encoders
-  const llmMid = (LLM_X0 + LLM_X1) / 2;
   const loopTop = LLM_Y + 9, loopBottom = LLM_Y + LLM_H - 9, loopX = LLM_X1 + GAP;
 
   return (
@@ -147,59 +150,76 @@ export const GraphFigure = ({ model, caption, animate = false }) => {
           aria-label={`BAGEL's graph. An ${req.label.toLowerCase()} runs ${req.walks.map((w) => w.name).join(", ")} and returns ${req.out}.`}
           style={{ display: "block", width: "100%", maxWidth: 420, margin: "0 auto" }}
         >
-          <g style={fade("imgIn")}>
-            <Label x={FORK} y={12} glow={glow("imgIn")}>image</Label>
-            <line x1={FORK} y1={22} x2={FORK} y2={30} style={wire(glow("imgIn"))} />
+          <g {...part("imgIn")}>
+            <Label x={FORK} y={12}>image</Label>
+            <line x1={FORK} y1={22} x2={FORK} y2={30} style={wire} />
           </g>
-          <g style={fade("forkL")}>
-            <line x1={FORK} y1={30} x2={C1} y2={30} style={wire(glow("forkL"))} />
-            <Down x={C1} y0={30} y1={ENC_Y - GAP} glow={glow("forkL")} />
+          <g {...part("forkL")}>
+            <line x1={FORK} y1={30} x2={C1} y2={30} style={wire} />
+            <Down x={C1} y0={30} y1={ENC_Y - GAP} />
           </g>
-          <g style={fade("forkR")}>
-            <line x1={FORK} y1={30} x2={C2} y2={30} style={wire(false)} />
+          <g {...part("forkR")}>
+            <line x1={FORK} y1={30} x2={C2} y2={30} style={wire} />
             <Down x={C2} y0={30} y1={ENC_Y - GAP} />
           </g>
-          <g style={fade("textIn")}>
-            <Label x={C3} y={12} glow={glow("textIn")}>text</Label>
-            <Down x={C3} y0={22} y1={LLM_Y - GAP} glow={glow("textIn")} />
+          <g {...part("textIn")}>
+            <Label x={C3} y={12}>text</Label>
+            <Down x={C3} y0={22} y1={LLM_Y - GAP} />
           </g>
 
-          <g style={fade("vit")}><Box x={C1 - BW / 2} y={ENC_Y} w={BW} h={BH} role="enc" label="vit_encoder" glow={glow("vit")} /></g>
-          <g style={fade("vae")}><Box x={C2 - BW / 2} y={ENC_Y} w={BW} h={BH} role="enc" label="vae_encoder" /></g>
-          <g style={fade("vit2llm")}><Down x={C1} y0={ENC_Y + BH + GAP} y1={LLM_Y - GAP} glow={glow("vit2llm")} /></g>
-          <g style={fade("vae2llm")}><Down x={C2} y0={ENC_Y + BH + GAP} y1={LLM_Y - GAP} /></g>
+          <g {...part("vit")}><Box x={C1 - BW / 2} y={ENC_Y} w={BW} h={BH} role="enc" label="vit_encoder" /></g>
+          <g {...part("vae")}><Box x={C2 - BW / 2} y={ENC_Y} w={BW} h={BH} role="enc" label="vae_encoder" /></g>
+          <g {...part("vit2llm")}><Down x={C1} y0={ENC_Y + BH + GAP} y1={LLM_Y - GAP} /></g>
+          <g {...part("vae2llm")}><Down x={C2} y0={ENC_Y + BH + GAP} y1={LLM_Y - GAP} /></g>
 
-          <g style={fade("llm")}>
-            <Frame x={LLM_X0} y={LLM_Y} w={LLM_X1 - LLM_X0} h={LLM_H} role="llm" glow={glow("llm")} />
-            <text x={llmMid} y={LLM_Y + LLM_H / 2} text-anchor="middle" dominant-baseline="central"
+          <g {...part("llm")}>
+            <rect x={LLM_X0} y={LLM_Y} width={LLM_X1 - LLM_X0} height={LLM_H} rx="6"
+              style={{ fill: ROLE.llm[1], stroke: ROLE.llm[0], strokeWidth: 1.25 }} />
+            <text x={(LLM_X0 + LLM_X1) / 2} y={LLM_Y + LLM_H / 2} text-anchor="middle" dominant-baseline="central"
               style={{ fill: "var(--fig-ink)", fontFamily: MONO, fontSize: 12 }}>LLM</text>
-            <text x={LLM_X1 - 10} y={LLM_Y + LLM_H / 2} text-anchor="end" dominant-baseline="central"
-              style={{ fill: "var(--fig-wire)", fontFamily: MONO, fontSize: 11.5 }}>{req.loop} loops</text>
-            <path d={`M${loopX} ${loopTop} H${loopX + 10} A7 7 0 0 1 ${loopX + 10} ${loopBottom} H${loopX + 6}`} style={wire(glow("loop"))} />
-            <path d={`M${loopX} ${loopBottom} L${loopX + 6.5} ${loopBottom - 3.25} L${loopX + 6.5} ${loopBottom + 3.25} Z`} style={head(glow("loop"))} />
+          </g>
+          <g {...part("loop")}>
+            <path className="mfig-stroke" d={`M${loopX} ${loopTop} H${loopX + 10} A7 7 0 0 1 ${loopX + 10} ${loopBottom} H${loopX + 6}`} style={wire} />
+            <path d={`M${loopX} ${loopBottom} L${loopX + 6.5} ${loopBottom - 3.25} L${loopX + 6.5} ${loopBottom + 3.25} Z`} style={head} />
           </g>
 
-          <g style={fade("textOut")}>
-            <Down x={C1} y0={LLM_Y + LLM_H + GAP} y1={DEC_Y + 2} glow={glow("textOut")} />
-            <Label x={C1} y={DEC_Y + BH / 2 + 4} glow={glow("textOut")}>text</Label>
+          <g {...part("textOut")}>
+            <Down x={C1} y0={LLM_Y + LLM_H + GAP} y1={DEC_Y + 2} />
+            <Label x={C1} y={DEC_Y + BH / 2 + 4}>text</Label>
           </g>
-          <g style={fade("llm2dec")}><Down x={C2} y0={LLM_Y + LLM_H + GAP} y1={DEC_Y - GAP} glow={glow("llm2dec")} /></g>
-          <g style={fade("dec")}><Box x={C2 - BW / 2} y={DEC_Y} w={BW} h={BH} role="dec" label="vae_decoder" glow={glow("dec")} /></g>
-          <g style={fade("imgOut")}>
-            <Down x={C2} y0={DEC_Y + BH + GAP} y1={DEC_Y + BH + 26} glow={glow("imgOut")} />
-            <Label x={C2} y={DEC_Y + BH + 38} glow={glow("imgOut")}>image</Label>
+          <g {...part("llm2dec")}><Down x={C2} y0={LLM_Y + LLM_H + GAP} y1={DEC_Y - GAP} /></g>
+          <g {...part("dec")}><Box x={C2 - BW / 2} y={DEC_Y} w={BW} h={BH} role="dec" label="vae_decoder" /></g>
+          <g {...part("imgOut")}>
+            <Down x={C2} y0={DEC_Y + BH + GAP} y1={DEC_Y + BH + 26} />
+            <Label x={C2} y={DEC_Y + BH + 38}>image</Label>
           </g>
         </svg>
-        <div className="mfig-muted" style={{ marginTop: 8, textAlign: "center", fontSize: 13 }}>
-          Walks:{" "}
-          <span className="mfig-mono" style={{ fontSize: 12 }}>
-            {req.walks.map((w, k) => (
-              <span key={w.name}>
-                {k > 0 && " → "}
-                <span style={{ color: moving && k === step ? "var(--fig-wire)" : "var(--fig-ink)", transition: "color .3s ease" }}>{w.name}</span>
+        <div style={{ display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 8, marginTop: 10 }}>
+          {req.walks.map((w, k) => [
+            k > 0 && <div key={"a" + k} style={{ marginTop: PILL / 2 - 5 }}><Arrow /></div>,
+            <div key={w.name} style={{ display: "flex", flexDirection: "column", alignItems: "center", gap: 3 }}>
+              <span
+                className={walk === w ? pulseClass : undefined}
+                style={{
+                  "--pill-c": w.loop ? "var(--fig-wire)" : "var(--fig-llm)",
+                  display: "flex",
+                  alignItems: "center",
+                  height: PILL,
+                  boxSizing: "border-box",
+                  padding: "0 8px",
+                  borderRadius: 6,
+                  border: `1px ${w.loop ? "dashed" : "solid"} var(--pill-c)`,
+                  background: "var(--fig-llm-tint)",
+                  fontFamily: MONO,
+                  fontSize: 12,
+                  whiteSpace: "nowrap",
+                }}
+              >
+                {w.name}
               </span>
-            ))}
-          </span>
+              {w.loop && <span className="mfig-wire" style={{ fontSize: 11.5, whiteSpace: "nowrap" }}>loops {w.loop}</span>}
+            </div>,
+          ])}
         </div>
       </div>
       {caption && <figcaption className="mfig-caption">{caption}</figcaption>}
