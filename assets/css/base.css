@@ -62,7 +62,7 @@ strong { color: var(--heading); font-weight: 600; }
 .brand .logo-dark { display: none; }
 html[data-theme="bold"] .brand .logo-light { display: none; }
 html[data-theme="bold"] .brand .logo-dark { display: block; }
-.foot .brand .logo { height: 1.6em; }
+.foot .brand .logo { height: 24px; }
 .brand .tm { align-self: flex-start; font-size: .7em; line-height: 1; margin-left: .15em; }
 a.brand:hover { text-decoration: none; }
 /* tabs (Docs / Blog / Models / Community), then tools (icons + theme toggle) on the right */
@@ -202,9 +202,11 @@ pre .fn  { color: var(--code-fn); }
 .roadmap b { color: var(--heading); }
 
 /* ---- footer ------------------------------------------------------------- */
-.foot { border-top: 1px solid var(--border); margin-top: 30px; background: var(--bg); }
-.foot .wrap { padding: 30px 24px; display: flex; flex-wrap: wrap; gap: 20px; justify-content: space-between; }
-.foot .small { color: var(--muted); max-width: 52ch; }
+.foot { border-top: 1px solid var(--border); background: var(--bg); }
+.foot-row { display: flex; align-items: center; justify-content: space-between; gap: 18px 28px; flex-wrap: wrap; padding-top: 28px; padding-bottom: 28px; }
+.foot-links { display: flex; flex-wrap: wrap; gap: 8px 22px; }
+.foot-links a { color: var(--muted); font-size: .9rem; }
+.foot-links a:hover { color: var(--heading); text-decoration: none; }
 
 /* reveal-on-scroll (progressive enhancement; visible by default if JS off) */
 .reveal { opacity: 1; transform: none; }
@@ -216,9 +218,3 @@ pre .fn  { color: var(--code-fn); }
 }
 .todo { outline: 2px dashed var(--warn); outline-offset: 2px; }
 
-/* ---- model list (Models page) ------------------------------------------ */
-.modellist { list-style: none; padding: 0; margin: 10px 0 26px; display: grid; grid-template-columns: 1fr 1fr; gap: 0 28px; }
-@media (max-width: 720px){ .modellist { grid-template-columns: 1fr; } }
-.modellist li { padding: 10px 0; border-bottom: 1px solid var(--border); }
-.modellist a { font-weight: 600; display: block; }
-.modellist span { display: block; color: var(--muted); font-size: .92rem; line-height: 1.5; margin-top: 2px; }
