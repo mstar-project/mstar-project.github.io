@@ -36,12 +36,13 @@ export const WalksFigure = ({ caption, animate = false }) => {
       out: "image",
     },
   ];
-  const COLS = "102px 28px 132px 28px 102px 28px 44px";
+  // figures.css narrows the columns and type on phones through these variables.
+  const COLS = "var(--walks-cols, 102px 28px 132px 28px 102px 28px 44px)";
   const roleColor = { enc: "var(--fig-enc)", llm: "var(--fig-llm)", dec: "var(--fig-dec)" };
   const roleTint = { enc: "var(--fig-enc-tint)", llm: "var(--fig-llm-tint)", dec: "var(--fig-dec-tint)" };
 
   const Arrow = () => (
-    <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style={{ display: "block" }}>
+    <svg width="18" height="10" viewBox="0 0 18 10" aria-hidden="true" style={{ display: "block", width: "var(--walks-arrow, 18px)" }}>
       <line x1="0" y1="5" x2="12" y2="5" stroke="var(--fig-wire)" strokeWidth="1.25" />
       <path d="M18 5 L11.5 1.75 L11.5 8.25 Z" fill="var(--fig-wire)" />
     </svg>
@@ -61,25 +62,26 @@ export const WalksFigure = ({ caption, animate = false }) => {
         className={animate ? "mfig-step" : undefined}
         style={{
           "--seq": seq,
+          "--pill-c": walk.loop ? "var(--fig-wire)" : roleColor[role],
           display: "flex",
           alignItems: "center",
           justifyContent: "center",
           width: "100%",
           height: PILL,
           boxSizing: "border-box",
-          padding: "0 6px",
+          padding: "0 var(--walks-pill-pad, 6px)",
           borderRadius: 6,
-          border: walk.loop ? "1px dashed var(--fig-wire)" : `1px solid ${roleColor[role]}`,
+          border: `1px ${walk.loop ? "dashed" : "solid"} var(--pill-c)`,
           background: roleTint[role],
           fontFamily: "ui-monospace, SFMono-Regular, Menlo, Consolas, monospace",
-          fontSize: 12,
+          fontSize: "var(--walks-pill-font, 12px)",
           whiteSpace: "nowrap",
         }}
       >
         {walk.name}
       </span>
       {walk.loop && (
-        <span className="mfig-wire" style={{ fontSize: 11.5, whiteSpace: "nowrap" }}>
+        <span className="mfig-wire" style={{ fontSize: "var(--walks-loop-font, 11.5px)", whiteSpace: "nowrap" }}>
           loops {walk.loop}
         </span>
       )}
@@ -118,7 +120,7 @@ export const WalksFigure = ({ caption, animate = false }) => {
       </div>
     );
     const label = (key) => (
-      <div key={key} className="mfig-muted" style={{ alignSelf: "start", marginTop: outTop, height: PILL, display: "flex", alignItems: "center", fontSize: 13 }}>
+      <div key={key} className="mfig-muted" style={{ alignSelf: "start", marginTop: outTop, height: PILL, display: "flex", alignItems: "center", paddingLeft: 3, fontSize: "var(--walks-out-font, 13px)" }}>
         {row.out}
       </div>
     );
@@ -146,7 +148,7 @@ export const WalksFigure = ({ caption, animate = false }) => {
   };
 
   return (
-    <figure className={animate ? "mfig-wrap mfig-animate" : "mfig-wrap"} style={animate ? { "--steps": steps } : undefined}>
+    <figure className={animate ? "mfig-wrap mfig-walks mfig-animate" : "mfig-wrap mfig-walks"} style={animate ? { "--steps": steps } : undefined}>
       <div className="mfig">
         <div style={{ width: "max-content", margin: "0 auto" }}>
           <div style={{ display: "grid", gridTemplateColumns: COLS, alignItems: "center", paddingBottom: 14, borderBottom: "1px solid var(--fig-rule)" }}>

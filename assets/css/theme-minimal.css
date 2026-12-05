@@ -3,7 +3,7 @@
    white page, gray text, one midnight-blue accent, borders instead of shadows.
    ========================================================================== */
 :root, html[data-theme="minimal"] {
-  --maxw: 1080px;
+  --maxw: 1180px;
   --radius: 12px;
 
   --font-head: "Inter", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;

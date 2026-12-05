@@ -32,14 +32,17 @@ export const StreamingFigure = ({ caption }) => {
 
   const play = () => { if (t >= FRAMES) setT(0); setPlaying(true); };
   const runs = RUNS.filter((r) => r <= t).length;
-  const cols = `repeat(${FRAMES}, ${CELL}px)`;
-  const colX = (f) => (f - 1) * (CELL + GAP);
+  // Cell and gap sizes are CSS variables so figures.css can shrink the strip on phones.
+  const C = `var(--sc-cell, ${CELL}px)`, G = `var(--sc-gap, ${GAP}px)`;
+  const cols = `repeat(${FRAMES}, ${C})`;
+  const span = (n) => `calc(${n} * (${C} + ${G}) + ${C})`;
+  const colX = (f) => `calc(${f - 1} * (${C} + ${G}))`;
 
   return (
-    <figure className="mfig-wrap">
+    <figure className="mfig-wrap mfig-streaming">
       <div className="mfig">
-        <div style={{ width: "max-content", margin: "0 auto" }}>
-          <div className="mfig-controls" style={{ alignItems: "center", gap: 12 }}>
+        <div style={{ width: span(FRAMES - 1), margin: "0 auto" }}>
+          <div className="mfig-controls" style={{ alignItems: "center", flexWrap: "wrap", gap: "8px 12px" }}>
             <button type="button" className="mfig-button" aria-pressed={playing} onClick={() => (playing ? setPlaying(false) : play())}>
               {playing ? "Pause" : t >= FRAMES ? "Replay" : "Play"}
             </button>
@@ -50,7 +53,7 @@ export const StreamingFigure = ({ caption }) => {
               value={t}
               aria-label="Frames generated"
               onChange={(e) => { setPlaying(false); setT(Number(e.target.value)); }}
-              style={{ width: 150, accentColor: "var(--fig-wire)" }}
+              style={{ width: "var(--sc-range, 150px)", accentColor: "var(--fig-wire)" }}
             />
             <span className="mfig-muted" style={{ fontSize: 12.5, fontVariantNumeric: "tabular-nums" }}>
               {t} of {FRAMES} frames, {runs} decoder {runs === 1 ? "run" : "runs"}
@@ -58,15 +61,15 @@ export const StreamingFigure = ({ caption }) => {
           </div>
 
           <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8 }}>LLM</div>
-          <div style={{ position: "relative", height: 22, width: colX(FRAMES) + CELL }}>
+          <div style={{ position: "relative", height: 22, width: span(FRAMES - 1) }}>
             {SPANS.map(([a, b, label]) => (
-              <div key={label} style={{ position: "absolute", left: colX(a), width: colX(b) - colX(a) + CELL, top: 0 }}>
-                <div className="mfig-wire" style={{ fontSize: 12, textAlign: "center", whiteSpace: "nowrap" }}>{label}</div>
+              <div key={label} style={{ position: "absolute", left: colX(a), width: span(b - a), top: 0 }}>
+                <div className="mfig-wire" style={{ fontSize: "var(--sc-label, 12px)", textAlign: "center", whiteSpace: "nowrap" }}>{label}</div>
                 <div style={{ height: 5, marginTop: 2, borderTop: "1px solid var(--fig-wire)", borderLeft: "1px solid var(--fig-wire)", borderRight: "1px solid var(--fig-wire)" }} />
               </div>
             ))}
           </div>
-          <div style={{ display: "grid", gridTemplateColumns: cols, columnGap: GAP, marginTop: 4 }}>
+          <div style={{ display: "grid", gridTemplateColumns: cols, columnGap: G, marginTop: 4 }}>
             {Array.from({ length: FRAMES }, (_, i) => (
               <div
                 key={i}
@@ -80,7 +83,7 @@ export const StreamingFigure = ({ caption }) => {
             ))}
           </div>
 
-          <div style={{ display: "grid", gridTemplateColumns: cols, columnGap: GAP, height: 30 }}>
+          <div style={{ display: "grid", gridTemplateColumns: cols, columnGap: G, height: 30 }}>
             {Array.from({ length: FRAMES }, (_, i) => (
               <div key={i} style={{ display: "flex", justifyContent: "center" }}>
                 {RUNS.includes(i + 1) && (
@@ -91,7 +94,7 @@ export const StreamingFigure = ({ caption }) => {
           </div>
 
           <div style={{ fontWeight: 600, fontSize: 14, marginBottom: 8 }}>SNAC decoder</div>
-          <div style={{ display: "grid", gridTemplateColumns: cols, columnGap: GAP }}>
+          <div style={{ display: "grid", gridTemplateColumns: cols, columnGap: G }}>
             {Array.from({ length: FRAMES }, (_, i) => (
               <div key={i} style={{ height: 22 }}>
                 {RUNS.includes(i + 1) && (
@@ -107,7 +110,7 @@ export const StreamingFigure = ({ caption }) => {
               </div>
             ))}
           </div>
-          <div style={{ display: "flex", justifyContent: "space-between", marginTop: 10, fontSize: 12.5 }}>
+          <div style={{ display: "flex", flexWrap: "wrap", justifyContent: "space-between", gap: "2px 16px", marginTop: 10, fontSize: 12.5 }}>
             <span className={t >= RUNS[0] ? "" : "mfig-muted"}>first audio after frame {RUNS[0]}</span>
             <span className="mfig-muted">1 frame = 7 tokens = 85 ms of audio</span>
           </div>

@@ -132,15 +132,50 @@ html[data-theme="bold"] .mfig {
 
 /* The hero's walks figure lights up each walk in reading order (fig-walks.jsx, animate). */
 .mfig-animate .mfig-step {
-  animation: mfig-step calc((var(--steps) + 1) * 0.9s) linear infinite;
+  animation: mfig-step calc((var(--steps) + 1) * 0.9s) ease infinite;
   animation-delay: calc(var(--seq) * 0.9s);
 }
 @keyframes mfig-step {
-  0%, 10% { box-shadow: 0 0 0 2px var(--fig-wire); }
-  12.5%, 100% { box-shadow: 0 0 0 0 transparent; }
+  0%, 16%, 100% { border-color: var(--pill-c); box-shadow: 0 0 0 0 transparent, 0 0 0 0 transparent; }
+  3%, 11% { border-color: var(--fig-wire); box-shadow: 0 0 0 1.5px var(--fig-wire), 0 0 18px 4px color-mix(in srgb, var(--fig-wire) 55%, transparent); }
 }
 @media (prefers-reduced-motion: reduce) {
   .mfig-animate .mfig-step { animation: none; }
+}
+
+/* Phones: the placement figure stacks its ranks and the streaming strip narrows its cells. */
+@media (max-width: 560px) {
+  .mfig-placement .mfig, .mfig-streaming .mfig { padding: 18px 14px 16px; }
+  .mfig-placement { --ranks-cols: minmax(0, 1fr); --ranks-gap: 8px; --rank-min-h: 0; --rank-dir: row; }
+  .mfig-placement .mfig-button { font-size: 12px; padding-left: 6px; padding-right: 6px; }
+  .mfig-placement pre { font-size: 11px !important; }
+  .mfig-streaming { --sc-cell: 9px; --sc-gap: 2px; --sc-label: 10px; --sc-range: 110px; }
+}
+
+/* The walks figure on phones: narrower columns and smaller type, same rows. */
+@media (max-width: 560px) {
+  .mfig-walks .mfig { padding: 18px 6px 16px; }
+  .mfig-walks {
+    --walks-cols: 80px 12px 98px 12px 80px 12px 34px;
+    --walks-pill-font: 10.5px;
+    --walks-pill-pad: 3px;
+    --walks-loop-font: 10px;
+    --walks-out-font: 11px;
+    --walks-arrow: 12px;
+  }
+  .mfig-walks .mfig-node { font-size: 10px; padding: 4px 4px; }
+}
+@media (max-width: 380px) {
+  .mfig-streaming { --sc-cell: 8px; }
+  .mfig-placement .mfig, .mfig-streaming .mfig { padding-left: 10px; padding-right: 10px; }
+  .mfig-walks {
+    --walks-cols: 74px 10px 92px 10px 74px 10px 30px;
+    --walks-pill-font: 10px;
+    --walks-loop-font: 9.5px;
+    --walks-out-font: 10.5px;
+    --walks-arrow: 10px;
+  }
+  .mfig-walks .mfig-node { font-size: 9.5px; }
 }
 
 /* The post's guidance figure: the three branches light up together, then combine_cfg (fig-cfg.jsx). */
@@ -148,12 +183,12 @@ html[data-theme="bold"] .mfig {
 .mfig-cfg-animate .mfig-cfg-combine rect { animation: mfig-cfg-combine 2.8s linear infinite; }
 @keyframes mfig-cfg-branch {
   0%, 18% { stroke: var(--fig-llm); stroke-width: 1; }
-  22%, 46% { stroke: var(--fig-wire); stroke-width: 2.5; }
+  22%, 46% { stroke: var(--fig-wire); stroke-width: 2.5; filter: drop-shadow(0 0 7px var(--fig-wire)); }
   50%, 100% { stroke: var(--fig-llm); stroke-width: 1; }
 }
 @keyframes mfig-cfg-combine {
   0%, 60% { stroke: var(--fig-ctl); stroke-width: 1; }
-  64%, 88% { stroke: var(--fig-wire); stroke-width: 2.5; }
+  64%, 88% { stroke: var(--fig-wire); stroke-width: 2.5; filter: drop-shadow(0 0 7px var(--fig-wire)); }
   92%, 100% { stroke: var(--fig-ctl); stroke-width: 1; }
 }
 @media (prefers-reduced-motion: reduce) {

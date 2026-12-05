@@ -105,7 +105,7 @@ export const PlacementFigure = ({ caption }) => {
   const config = configs.find((c) => c.key === which);
 
   return (
-    <figure className="mfig-wrap">
+    <figure className="mfig-wrap mfig-placement">
       <div className="mfig">
         <div className="mfig-controls" role="group" aria-label="Deployment" style={{ display: "grid", gridTemplateColumns: "repeat(2, minmax(0, 1fr))" }}>
           {configs.map((c) => (
@@ -120,12 +120,12 @@ export const PlacementFigure = ({ caption }) => {
             </button>
           ))}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: 12 }}>
+        <div style={{ display: "grid", gridTemplateColumns: "var(--ranks-cols, repeat(3, minmax(0, 1fr)))", gap: "var(--ranks-gap, 12px)" }}>
           {config.gpus.map((nodes, gpu) => (
             <div
               key={gpu}
               style={{
-                minHeight: 168,
+                minHeight: "var(--rank-min-h, 168px)",
                 padding: "12px 12px 14px",
                 border: nodes.length ? "1px solid var(--fig-rule)" : "1px dashed var(--fig-rule)",
                 borderRadius: 10,
@@ -134,7 +134,7 @@ export const PlacementFigure = ({ caption }) => {
               <div className={nodes.length ? "" : "mfig-muted"} style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
                 rank {gpu}<span className="mfig-muted" style={{ fontWeight: 400 }}> · GPU {gpu}</span>
               </div>
-              <div style={{ display: "flex", flexDirection: "column", alignItems: "flex-start", gap: 6 }}>
+              <div style={{ display: "flex", flexDirection: "var(--rank-dir, column)", flexWrap: "wrap", alignItems: "flex-start", gap: 6 }}>
                 {nodes.map(([name, role]) => (
                   <span key={name} className="mfig-node" data-role={role}>{name}</span>
                 ))}

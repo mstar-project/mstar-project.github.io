@@ -4,7 +4,7 @@
    text, the docs' light-blue accent, borders instead of glows.
    ========================================================================== */
 html[data-theme="bold"] {
-  --maxw: 1080px;
+  --maxw: 1180px;
   --radius: 12px;
 
   --font-head: "Inter", -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
