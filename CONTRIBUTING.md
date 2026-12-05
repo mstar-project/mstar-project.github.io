@@ -1,51 +1,16 @@
 # Contributing to the M\* site
 
-Thanks for helping improve the M\* site! This is a small static site; here's how we collaborate so edits
-flow cleanly to the published page.
+The site is static HTML. Only the figures have a build step.
 
-## Where the content lives
+- `index.html` is the home page. `blog/` and `community/` hold the other tabs, and `models/` redirects to the docs.
+- `blog.md` holds the launch post's text, and `blog/introducing-m-star/index.html` renders it. Change both together.
+- Styles are in `assets/css/` (`base.css` for layout, one file per theme, `figures.css`), scripts in `assets/js/` and images in `assets/img/`.
+- The figures are JSX in `figures/`, copied from the docs' snippets. After changing one, or a page's `data-figure` props, run `npm install && npm run build` in `figures/`. It renders each figure into the pages and rebuilds `assets/js/figures.js`. Commit both.
 
-- **`blog.md`** is the single source of truth for the post's **text** and figure placement.
-- **`index.html`** is the styled, animated rendering of that same content (two themes + interactive
-  diagrams). It mirrors `blog.md`.
-- Figures live in `assets/img/`; styles in `assets/css/`; the small animation scripts in `assets/js/`.
-
-## How we edit (Google Docs → repo)
-
-For rounds of feedback we use a shared **Google Doc**, so everyone can edit and comment
-without touching git or HTML:
-
-1. The working draft is the Google Doc: **[add link here]**. It holds the post's prose, kept in sync with
-   `blog.md`.
-2. Co-authors edit in **Suggesting mode** and leave **comments**.
-3. A maintainer accepts the edits and **ports the final prose back into `blog.md`, then into `index.html`**
-   (the two mirror each other, so this is a quick, mechanical step) and commits.
-4. Figures / numbers: drop replacements into `assets/img/` (keep the same filenames); the figure list is in
-   `blog.md` / `index.html`.
-
-Prefer to work in the repo directly? Small wording fixes can be made straight in `blog.md` (and the matching
-line in `index.html`) via a pull request.
-
-## Preview locally
+To preview, serve the folder and open http://localhost:8080:
 
 ```bash
-python3 -m http.server 8080   # then open http://localhost:8080
+python3 -m http.server 8080
 ```
 
-Use the in-page **Minimal / Bold** toggle to check both themes.
-
-## Please don't hand-edit (ask a maintainer first)
-
-- The inline **SVG diagrams** and their animation logic (`assets/js/animations.js`).
-- The **theme CSS** / design system (`assets/css/`), unless you're making a deliberate design change.
-
-## Style notes
-
-- Write the system name as **M\*** ("M-star").
-- Every performance number carries its context (model, hardware, batch, percentile); keep claims consistent
-  with the paper and the benchmark figures.
-- Keep code snippets short — they're illustrative and simplified from the real source.
-
-## Questions / larger changes
-
-Open an issue or contact **<info@m-star.org>**.
+Check both themes with the switch in the top bar, and a narrow window for phones. Then open a pull request.
