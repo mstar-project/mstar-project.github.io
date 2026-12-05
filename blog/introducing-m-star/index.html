@@ -23,18 +23,10 @@
 <link rel="stylesheet" href="/assets/css/base.css" />
 <link rel="stylesheet" href="/assets/css/theme-minimal.css" />
 <link rel="stylesheet" href="/assets/css/theme-bold.css" />
-<style>
-  /* placement-diagram GPU badges (uses theme --gpu* vars) */
-  #placediagram .badge-bg { rx: 11; }
-  .node .badge-bg { fill: var(--muted); }
-  .node.g0 .badge-bg { fill: var(--gpu0); }
-  .node.g1 .badge-bg { fill: var(--gpu1); }
-  .node.g2 .badge-bg { fill: var(--gpu2); }
-  .node.g12 .badge-bg { fill: var(--gpu1); }
-  .node text.gpu-badge { fill: #fff; font: 700 11px var(--font-mono); }
-</style>
+<link rel="stylesheet" href="/assets/css/figures.css" />
 <script defer src="/assets/js/theme.js"></script>
 <script defer src="/assets/js/animations.js"></script>
+<script defer src="/assets/js/figures.js"></script>
 </head>
 <body>
 
@@ -272,26 +264,7 @@ image_gen = <span class="fn">Sequential</span>([
       &ldquo;views&rdquo; that fan into a <code>combine_cfg</code> node and loop. Each branch can sit on its
       own GPU; the runtime places and merges them with no per-model glue code (listing lightly simplified):</p>
 
-    <div class="diagram" aria-label="CFG fan-out animation">
-      <svg id="cfgflow" viewBox="-36 0 796 240" role="img" aria-label="Three CFG branches running in parallel and merging">
-        <defs>
-          <marker id="arrow2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L7,3 L0,6 Z" fill="var(--edge)"></path>
-          </marker>
-        </defs>
-        <text class="sub" x="40" y="18">Parallel: one GPU per branch</text>
-        <path class="edge" marker-end="url(#arrow2)" d="M210,47  C 320,47 330,116 416,116"></path>
-        <path class="edge" marker-end="url(#arrow2)" d="M210,116 L 416,116"></path>
-        <path class="edge" marker-end="url(#arrow2)" d="M210,185 C 320,185 330,116 416,116"></path>
-        <path class="edge" style="stroke-dasharray:5 6" d="M492,139 C 260,250 -3,231 -15,195 C -27,159 8,120 40,116" marker-end="url(#arrow2)"></path>
-        <text class="sub" x="250" y="234">latents loop &#215; 50 steps</text>
-        <g class="node n-bb" id="cf-main"><rect x="40" y="24" width="170" height="46" rx="10"></rect><text x="125" y="52" text-anchor="middle">LLM (cond)</text></g>
-        <g class="node n-bb" id="cf-text"><rect x="40" y="93" width="170" height="46" rx="10"></rect><text x="125" y="121" text-anchor="middle">LLM_cfg_text</text></g>
-        <g class="node n-bb" id="cf-img"><rect x="40" y="162" width="170" height="46" rx="10"></rect><text x="125" y="190" text-anchor="middle">LLM_cfg_img</text></g>
-        <g class="node n-dec" id="cf-combine"><rect x="416" y="93" width="160" height="46" rx="10"></rect><text x="496" y="121" text-anchor="middle">combine_cfg</text></g>
-      </svg>
-      <p class="diagram-cap">Three branches fire in parallel each step, then <code>combine_cfg</code> applies the CFG formula + an Euler step and loops the latents back.</p>
-    </div>
+    <div data-figure="cfg" data-props='{"caption":"Each denoising step runs the three branches in parallel. combine_cfg applies the guidance formula and an Euler step, then loops the latents back."}'><figure class="mfig-wrap mfig-cfg mfig-cfg-animate"><div class="mfig"><svg viewBox="0 0 640 214" width="640" style="display:block;max-width:100%;height:auto;margin:0 auto;" role="img" aria-label="Three guidance branches run in parallel, combine_cfg merges them, and the latents loop back each step"><g><path d="M184 37 C 264 37, 250 87, 323 87" stroke="var(--fig-wire)" stroke-width="1.25" fill="none"></path></g><g><path d="M184 87 C 264 87, 250 87, 323 87" stroke="var(--fig-wire)" stroke-width="1.25" fill="none"></path></g><g><path d="M184 137 C 264 137, 250 87, 323 87" stroke="var(--fig-wire)" stroke-width="1.25" fill="none"></path></g><path d="M329 87 L322.5 83.75 L322.5 90.25 Z" fill="var(--fig-wire)"></path><path d="M396 102 V174 Q396 182 388 182 H16 Q8 182 8 174 V45 Q8 37 16 37 H27" stroke="var(--fig-wire)" stroke-width="1.25" fill="none" stroke-dasharray="5 3"></path><path d="M8 87 H27" stroke="var(--fig-wire)" stroke-width="1.25" fill="none" stroke-dasharray="5 3"></path><path d="M8 137 H27" stroke="var(--fig-wire)" stroke-width="1.25" fill="none" stroke-dasharray="5 3"></path><g><path d="M33 37 L26.5 33.75 L26.5 40.25 Z" fill="var(--fig-wire)"></path></g><g><path d="M33 87 L26.5 83.75 L26.5 90.25 Z" fill="var(--fig-wire)"></path></g><g><path d="M33 137 L26.5 133.75 L26.5 140.25 Z" fill="var(--fig-wire)"></path></g><text x="206" y="200" text-anchor="middle" font-size="12" fill="var(--fig-wire)">latents, once per denoising step</text><path d="M462 87 H498" stroke="var(--fig-wire)" stroke-width="1.25" fill="none"></path><path d="M504 87 L497.5 83.75 L497.5 90.25 Z" fill="var(--fig-wire)"></path><text x="512" y="91.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-muted)">vae_decoder</text><text x="512" y="109" font-size="11.5" fill="var(--fig-muted)">after the last step</text><g><g class="mfig-cfg-branch"><rect x="34" y="22" width="150" height="30" rx="6" fill="var(--fig-llm-tint)" stroke="var(--fig-llm)" stroke-width="1"></rect><text x="109" y="41.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-ink)">LLM</text></g></g><g><g class="mfig-cfg-branch"><rect x="34" y="72" width="150" height="30" rx="6" fill="var(--fig-llm-tint)" stroke="var(--fig-llm)" stroke-width="1"></rect><text x="109" y="91.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-ink)">LLM_cfg_text</text></g></g><g><g class="mfig-cfg-branch"><rect x="34" y="122" width="150" height="30" rx="6" fill="var(--fig-llm-tint)" stroke="var(--fig-llm)" stroke-width="1"></rect><text x="109" y="141.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-ink)">LLM_cfg_img</text></g></g><g class="mfig-cfg-combine"><rect x="330" y="72" width="132" height="30" rx="6" fill="var(--fig-ctl-tint)" stroke="var(--fig-ctl)" stroke-width="1"></rect><text x="396" y="91.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-ink)">combine_cfg</text></g></svg></div><figcaption class="mfig-caption">Each denoising step runs the three branches in parallel. combine_cfg applies the guidance formula and an Euler step, then loops the latents back.</figcaption></figure></div><!-- /figure -->
 
 <pre><span class="kw">from</span> mstar.graph.base <span class="kw">import</span> Parallel
 
@@ -337,42 +310,13 @@ image_gen_cfg = <span class="fn">Sequential</span>([
       ranks. Nothing in the model code changes when you move components around. Mapping each node to GPU ranks (disaggregating components, disaggregating prefill from decode, or using tensor-parallel
       <strong>sharding</strong>) always uses the same placement API, so you can shard a big Qwen3-Omni
       backbone while disaggregating its encoders and codec elsewhere.</p>
-    <div class="diagram" id="placediagram" aria-label="Placement and sharding toggle">
-      <div class="controls" role="group" aria-label="Placement mode">
-        <button data-mode="colocated" aria-pressed="false">Colocated</button>
-        <button data-mode="disaggregated" aria-pressed="true">Disaggregated</button>
-        <button data-mode="pd" aria-pressed="false">Prefill/decode split</button>
-        <button data-mode="sharded" aria-pressed="false">Sharding &#215; disaggregation</button>
-      </div>
-      <svg viewBox="0 0 760 170" role="img" aria-label="Encoders, backbone, and decoder placed across GPUs">
-        <defs>
-          <marker id="arrow3" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L7,3 L0,6 Z" fill="var(--edge)"></path>
-          </marker>
-        </defs>
-        <path class="edge" marker-end="url(#arrow3)" d="M184,99 L300,99"></path>
-        <path class="edge" marker-end="url(#arrow3)" d="M460,99 L576,99"></path>
-        <g class="node n-enc g0" id="pl-enc">
-          <rect x="24" y="60" width="160" height="78" rx="11"></rect>
-          <text x="104" y="90" text-anchor="middle">Encoders</text>
-          <rect class="badge-bg" x="44" y="104" width="120" height="22"></rect>
-          <text class="gpu-badge" id="pl-enc-badge" x="104" y="119" text-anchor="middle">GPU 0</text>
-        </g>
-        <g class="node n-bb g1" id="pl-llm">
-          <rect x="300" y="60" width="160" height="78" rx="11"></rect>
-          <text x="380" y="90" text-anchor="middle">LLM backbone</text>
-          <rect class="badge-bg" x="320" y="104" width="120" height="22"></rect>
-          <text class="gpu-badge" id="pl-llm-badge" x="380" y="119" text-anchor="middle">GPU 1</text>
-        </g>
-        <g class="node n-dec g2" id="pl-dec">
-          <rect x="576" y="60" width="160" height="78" rx="11"></rect>
-          <text x="656" y="90" text-anchor="middle">Decoder</text>
-          <rect class="badge-bg" x="596" y="104" width="120" height="22"></rect>
-          <text class="gpu-badge" id="pl-dec-badge" x="656" y="119" text-anchor="middle">GPU 2</text>
-        </g>
-      </svg>
-      <p class="diagram-cap" id="place-cap">Disaggregated: each component on its own GPU(s) and scaled independently.</p>
-    </div>
+    <div data-figure="placement" data-props='{"caption":"Four BAGEL deployments from the configs directory. Only the YAML differs."}'><figure class="mfig-wrap"><div class="mfig"><div class="mfig-controls" role="group" aria-label="Deployment" style="display:grid;grid-template-columns:repeat(2, minmax(0, 1fr));"><button type="button" class="mfig-button" aria-pressed="true">One GPU</button><button type="button" class="mfig-button" aria-pressed="false">LLM on its own GPU</button><button type="button" class="mfig-button" aria-pressed="false">Prefill and decode apart</button><button type="button" class="mfig-button" aria-pressed="false">One GPU per guidance branch</button></div><div style="display:grid;grid-template-columns:repeat(3, minmax(0, 1fr));gap:12px;"><div style="min-height:168px;padding:12px 12px 14px;border:1px solid var(--fig-rule);border-radius:10px;"><div class style="font-size:13px;font-weight:600;margin-bottom:10px;">rank 0<span class="mfig-muted" style="font-weight:400;"> · GPU 0</span></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;"><span class="mfig-node" data-role="enc">vit_encoder</span><span class="mfig-node" data-role="enc">vae_encoder</span><span class="mfig-node" data-role="dec">vae_decoder</span><span class="mfig-node" data-role="llm">LLM</span></div></div><div style="min-height:168px;padding:12px 12px 14px;border:1px dashed var(--fig-rule);border-radius:10px;"><div class="mfig-muted" style="font-size:13px;font-weight:600;margin-bottom:10px;">rank 1<span class="mfig-muted" style="font-weight:400;"> · GPU 1</span></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;"><span class="mfig-muted" style="font-size:12.5px;">unused</span></div></div><div style="min-height:168px;padding:12px 12px 14px;border:1px dashed var(--fig-rule);border-radius:10px;"><div class="mfig-muted" style="font-size:13px;font-weight:600;margin-bottom:10px;">rank 2<span class="mfig-muted" style="font-weight:400;"> · GPU 2</span></div><div style="display:flex;flex-direction:column;align-items:flex-start;gap:6px;"><span class="mfig-muted" style="font-size:12.5px;">unused</span></div></div></div><div style="margin-top:18px;"><div class="mfig-muted mfig-mono" style="font-size:12px;margin-bottom:6px;">node_groups in configs/bagel_single_gpu.yaml</div><pre class="mfig-mono" style="margin:0px;padding:10px 12px;border:1px solid var(--fig-rule);border-radius:8px;background:transparent;color:var(--fig-ink);font-size:12px;line-height:1.55;overflow-x:auto;">node_groups:
+  - node_names: [vit_encoder]
+    ranks: [0]
+  - node_names: [vae_encoder, vae_decoder]
+    ranks: [0]
+  - node_names: [LLM]
+    ranks: [0]</pre></div></div><figcaption class="mfig-caption">Four BAGEL deployments from the configs directory. Only the YAML differs.</figcaption></figure></div><!-- /figure -->
     <p>As an example, the <em>same</em> BAGEL graph runs on one GPU:</p>
 <pre><span class="cmt"># Single GPU: everything colocated</span>
 <span class="kw">model</span>: <span class="str">"bagel"</span>

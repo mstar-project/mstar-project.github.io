@@ -6,8 +6,7 @@ composite, any-to-any multimodal models.
 > **M\*: A Modular, Extensible Serving System for Multimodal Models**
 > [Paper](https://arxiv.org/abs/2606.12688) · [Code](https://github.com/mstar-project/mstar) · [Docs](https://docs.m-star.org/)
 
-This is a **self-contained static site**: no build step, no dependencies. Open `index.html` in a browser,
-or serve the folder:
+This is a static site. The pages need no build, so serve the folder:
 
 ```bash
 python3 -m http.server 8080   # → http://localhost:8080
@@ -17,19 +16,21 @@ python3 -m http.server 8080   # → http://localhost:8080
 
 | Path | Purpose |
 |------|---------|
-| `index.html` | Home page: banner, "Get started" and the citation. Light and dark themes via the switch in the top bar. |
+| `index.html` | Home page. Light and dark themes via the switch in the top bar. |
 | `blog/` | Blog index (`blog/index.html`) and posts, one folder each. The launch post is `blog/introducing-m-star/index.html`. |
-| `models/`, `community/` | The Models and Community tabs. The Docs tab links to [docs.m-star.org](https://docs.m-star.org/). |
+| `community/` | The Community tab. The Docs and Models tabs link to [docs.m-star.org](https://docs.m-star.org/), and `models/` redirects there. |
 | `blog.md` | The launch post as portable Markdown, and the **canonical text** (mirrors `blog/introducing-m-star/index.html`). |
-| `assets/css/` | Design system (`base.css`) + the two themes (`theme-minimal.css`, `theme-bold.css`). |
-| `assets/js/` | Theme switcher + lightweight diagram animations (no external dependencies). |
+| `assets/css/` | Layout (`base.css`), the light and dark themes (`theme-minimal.css`, `theme-bold.css`) and the figure styles (`figures.css`). |
+| `figures/` | The figures as JSX, the same components the docs use, and the script that renders them into the pages. |
+| `assets/js/` | The theme switcher, reveal-on-scroll and the bundle that makes the figures interactive (`figures.js`, built from `figures/`). |
+| `assets/fonts/` | Inter, self-hosted (SIL Open Font License). |
 | `assets/img/` | Figures: concept diagrams, result charts, and sample outputs. |
 | `assets/icons/`, `favicon.ico`, `site.webmanifest` | Favicons and home-screen icons.|
 
 ## Editing the post
 
 The prose lives in **`blog.md`**, the single source of truth for text and figure placement.
-`blog/introducing-m-star/index.html` is the styled, animated rendering of that same content. Small wording fixes can be made in both; larger
+`blog/introducing-m-star/index.html` is the styled rendering of that same content. Small wording fixes can be made in both; larger
 edits are made in `blog.md` and then ported into the post page. See `CONTRIBUTING.md` for how we collaborate.
 
 ## License
