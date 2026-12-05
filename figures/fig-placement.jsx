@@ -8,7 +8,7 @@ import { useState } from "preact/hooks";
 //
 // Each placement is the node_groups block of its YAML file, shown beside the GPUs it
 // fills. Rank n runs on GPU n when every GPU is visible, so each box names both.
-// graph_walks lists go one item per line so the longest fits the column. Mintlify
+// Lists are written inline, as YAML allows, so the tallest deployment stays short. Mintlify
 // evaluates each snippet on its own, so the data sits inside the component. Styles
 // are in style.css (.mfig).
 
@@ -61,18 +61,11 @@ export const PlacementFigure = ({ caption }) => {
         "    ranks: [0]",
         "  - node_names: [LLM]",
         "    ranks: [0]",
-        "    graph_walks:",
-        "      - prefill_text",
-        "      - prefill_vit",
-        "      - prefill_vae",
+        "    graph_walks: [prefill_text, prefill_vit, prefill_vae]",
         "  - node_names: [LLM]",
         "    ranks: [1]",
-        "    graph_walks:",
-        "      - decode",
-        "      - image_gen",
-        "      - image_gen_head",
-        "      - image_gen_guided2",
-        "      - image_gen_guided3",
+        "    graph_walks: [decode, image_gen, image_gen_head,",
+        "                  image_gen_guided2, image_gen_guided3]",
       ],
     },
     {
@@ -91,13 +84,10 @@ export const PlacementFigure = ({ caption }) => {
         "    ranks: [0]",
         "  - node_names: [LLM_cfg_text]",
         "    ranks: [1]",
-        "    graph_walks:",
-        "      - image_gen_cfg2",
-        "      - image_gen_cfg3",
+        "    graph_walks: [image_gen_cfg2, image_gen_cfg3]",
         "  - node_names: [LLM_cfg_img]",
         "    ranks: [2]",
-        "    graph_walks:",
-        "      - image_gen_cfg3",
+        "    graph_walks: [image_gen_cfg3]",
       ],
     },
   ];
@@ -121,12 +111,12 @@ export const PlacementFigure = ({ caption }) => {
         </div>
         {/* Every deployment is drawn in the same grid cell and only the chosen one is visible, so the
             figure keeps the height of the tallest and the page below it doesn't move. */}
-        <div style={{ display: "grid" }}>
+        <div style={{ display: "grid", gridTemplateColumns: "minmax(0, 1fr)" }}>
           {configs.map((config) => (
             <div
               key={config.key}
               aria-hidden={config.key !== which}
-              style={{ gridArea: "1 / 1", display: "flex", flexDirection: "column", visibility: config.key === which ? "visible" : "hidden" }}
+              style={{ gridArea: "1 / 1", minWidth: 0, display: "flex", flexDirection: "column", visibility: config.key === which ? "visible" : "hidden" }}
             >
               <div style={{ display: "grid", gridTemplateColumns: "var(--ranks-cols, repeat(3, minmax(0, 1fr)))", gap: "var(--ranks-gap, 12px)" }}>
                 {config.gpus.map((nodes, gpu) => (

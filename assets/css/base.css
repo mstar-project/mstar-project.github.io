@@ -262,5 +262,5 @@ pre.cmds .cmd { padding-left: 4ch; text-indent: -4ch; }
 @media (max-width: 560px){
   .hero .wrap { padding-top: 40px; padding-bottom: 44px; }
   .hero .lead { font-size: 1.04rem; }
-  .feature-body pre { font-size: 12px; padding: 14px; white-space: pre-wrap; }
+  .feature-body > pre { font-size: 12px; padding: 14px; white-space: pre-wrap; }
 }
