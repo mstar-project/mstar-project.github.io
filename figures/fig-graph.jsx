@@ -11,7 +11,9 @@ import { useState, useEffect } from "preact/hooks";
 // gap to the boxes it joins. The request's walks sit under the graph as pills, as in the
 // walks figure. With animate, each walk's pill and the parts of the graph it runs on flash
 // together, one beat apart, then the figure moves to the next request; a click on a request
-// jumps to it and the cycle carries on. The LLM runs every walk, so its box doesn't flash.
+// jumps to it and the cycle carries on. Each request opens with a beat in which the figure
+// only switches to it, so the switch has settled before the first flash. The LLM runs every
+// walk, so its box doesn't flash.
 // Nothing moves for a reader who prefers reduced motion. Styles are in figures.css (.mfig).
 
 const REQUESTS = [
@@ -82,11 +84,12 @@ const Arrow = () => (
   </svg>
 );
 
-// One beat per walk, then a quiet beat before the next request. A flash (1.5 s in
-// figures.css) ends inside its beat, so changing beats never cuts one short.
+// An opening beat, in which the figure switches to the request, then one beat per walk.
+// A flash (1.5 s in figures.css) ends inside its beat, so changing beats never cuts one
+// short. Every change at a switch takes SWITCH, so they move together.
 const STEP_MS = 1800;
-const QUIET = 1;
-const BEATS = REQUESTS.map((r) => r.walks.length + QUIET);
+const SWITCH = ".5s ease";
+const BEATS = REQUESTS.map((r) => r.walks.length + 1);
 const CYCLE = BEATS.reduce((a, b) => a + b, 0);
 const startOf = (i) => BEATS.slice(0, i).reduce((a, b) => a + b, 0);
 const at = (tick) => {
@@ -113,16 +116,16 @@ export const GraphFigure = ({ model, caption, animate = false }) => {
     return () => clearInterval(id);
   }, [animate, epoch]);
 
-  const [which, step] = at(tick);
+  const [which, beat] = at(tick);
   const req = REQUESTS[which];
   const on = new Set(req.on);
-  const walk = moving && step < req.walks.length ? req.walks[step] : null;
+  const walk = moving && beat > 0 ? req.walks[beat - 1] : null;
   const lit = new Set(walk ? walk.parts : []);
   // Two class names for one animation, alternating by beat, restart it on a part lit twice in a row.
   const pulseClass = tick % 2 ? "mfig-pulse-b" : "mfig-pulse-a";
   const part = (id) => ({
     className: lit.has(id) ? pulseClass : undefined,
-    style: { opacity: on.has(id) ? 1 : 0.22, transition: "opacity .6s ease" },
+    style: { opacity: on.has(id) ? 1 : 0.22, transition: `opacity ${SWITCH}` },
   });
 
   const FORK = 130;   // where the image input splits towards the two encoders
@@ -196,7 +199,8 @@ export const GraphFigure = ({ model, caption, animate = false }) => {
           </g>
         </svg>
         {/* Both requests' pills share one grid cell, so switching doesn't move the page. The old
-            row fades out before the new one fades in, so their pills never overlap. */}
+            row fades out in the first half of the switch and the new one in the second, so their
+            pills never overlap. */}
         <div style={{ display: "grid", marginTop: 10 }}>
           {REQUESTS.map((r, i) => (
             <div
@@ -204,7 +208,7 @@ export const GraphFigure = ({ model, caption, animate = false }) => {
               aria-hidden={i !== which}
               style={{
                 gridArea: "1 / 1", display: "flex", justifyContent: "center", alignItems: "flex-start", gap: 8,
-                opacity: i === which ? 1 : 0, transition: i === which ? "opacity .3s ease .3s" : "opacity .3s ease",
+                opacity: i === which ? 1 : 0, transition: i === which ? "opacity .25s ease .25s" : "opacity .25s ease",
               }}
             >
               {r.walks.map((w, k) => [

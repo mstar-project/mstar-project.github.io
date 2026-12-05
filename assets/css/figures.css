@@ -139,6 +139,7 @@ html[data-theme="bold"] .mfig {
 .mfig-tabs button {
   appearance: none; margin: 0 0 -1px; padding: 0 0 10px; border: 0; border-bottom: 2px solid transparent;
   background: none; color: var(--fig-muted); font: inherit; font-size: 13.5px; line-height: 1.3; cursor: pointer;
+  transition: color .5s ease, border-color .5s ease;
 }
 .mfig-tabs button:hover { color: var(--fig-ink); }
 .mfig-tabs button[aria-selected="true"] { color: var(--fig-ink); border-bottom-color: var(--fig-wire); }
