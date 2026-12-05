@@ -259,6 +259,7 @@ pre .fn  { color: var(--code-fn); }
 pre.cite { margin: 0; font-size: 12.5px; white-space: pre-wrap; }
 pre.cite .bl, pre.cmds .cmd { display: block; }
 pre.cite .bf { padding-left: 18ch; text-indent: -16ch; }
+pre.cmds { white-space: pre-wrap; }
 pre.cmds .cmd { padding-left: 4ch; text-indent: -4ch; }
 .feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
 .feature-copy h2 { margin-top: 0; }
@@ -268,5 +269,5 @@ pre.cmds .cmd { padding-left: 4ch; text-indent: -4ch; }
 @media (max-width: 560px){
   .hero .wrap { padding-top: 40px; padding-bottom: 44px; }
   .hero .lead { font-size: 1.04rem; }
-  .feature-body > pre { font-size: 12px; padding: 14px; white-space: pre-wrap; }
+  .feature-copy > pre { font-size: 12px; padding: 14px; white-space: pre-wrap; }
 }
