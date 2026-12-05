@@ -49,7 +49,7 @@ export const PlacementFigure = ({ caption }) => {
     },
     {
       key: "pd",
-      label: "Prefill and decode apart",
+      label: "Prefill and decode disaggregated",
       file: "bagel_pd_disaggregated.yaml",
       gpus: [[...encoders, ["LLM", "llm"]], [["LLM", "llm"]], []],
       notes: ["LLM runs the prefill walks", "LLM runs decode and denoise", null],
@@ -102,7 +102,6 @@ export const PlacementFigure = ({ caption }) => {
     },
   ];
   const [which, setWhich] = useState("single");
-  const config = configs.find((c) => c.key === which);
 
   return (
     <figure className="mfig-wrap mfig-placement">
@@ -120,50 +119,63 @@ export const PlacementFigure = ({ caption }) => {
             </button>
           ))}
         </div>
-        <div style={{ display: "grid", gridTemplateColumns: "var(--ranks-cols, repeat(3, minmax(0, 1fr)))", gap: "var(--ranks-gap, 12px)" }}>
-          {config.gpus.map((nodes, gpu) => (
+        {/* Every deployment is drawn in the same grid cell and only the chosen one is visible, so the
+            figure keeps the height of the tallest and the page below it doesn't move. */}
+        <div style={{ display: "grid" }}>
+          {configs.map((config) => (
             <div
-              key={gpu}
-              style={{
-                minHeight: "var(--rank-min-h, 168px)",
-                padding: "12px 12px 14px",
-                border: nodes.length ? "1px solid var(--fig-rule)" : "1px dashed var(--fig-rule)",
-                borderRadius: 10,
-              }}
+              key={config.key}
+              aria-hidden={config.key !== which}
+              style={{ gridArea: "1 / 1", display: "flex", flexDirection: "column", visibility: config.key === which ? "visible" : "hidden" }}
             >
-              <div className={nodes.length ? "" : "mfig-muted"} style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
-                rank {gpu}<span className="mfig-muted" style={{ fontWeight: 400 }}> · GPU {gpu}</span>
-              </div>
-              <div style={{ display: "flex", flexDirection: "var(--rank-dir, column)", flexWrap: "wrap", alignItems: "flex-start", gap: 6 }}>
-                {nodes.map(([name, role]) => (
-                  <span key={name} className="mfig-node" data-role={role}>{name}</span>
+              <div style={{ display: "grid", gridTemplateColumns: "var(--ranks-cols, repeat(3, minmax(0, 1fr)))", gap: "var(--ranks-gap, 12px)" }}>
+                {config.gpus.map((nodes, gpu) => (
+                  <div
+                    key={gpu}
+                    style={{
+                      minHeight: "var(--rank-min-h, 168px)",
+                      padding: "12px 12px 14px",
+                      border: nodes.length ? "1px solid var(--fig-rule)" : "1px dashed var(--fig-rule)",
+                      borderRadius: 10,
+                    }}
+                  >
+                    <div className={nodes.length ? "" : "mfig-muted"} style={{ fontSize: 13, fontWeight: 600, marginBottom: 10 }}>
+                      rank {gpu}<span className="mfig-muted" style={{ fontWeight: 400 }}> · GPU {gpu}</span>
+                    </div>
+                    <div style={{ display: "flex", flexDirection: "var(--rank-dir, column)", flexWrap: "wrap", alignItems: "flex-start", gap: 6 }}>
+                      {nodes.map(([name, role]) => (
+                        <span key={name} className="mfig-node" data-role={role}>{name}</span>
+                      ))}
+                      {!nodes.length && <span className="mfig-muted" style={{ fontSize: 12.5 }}>unused</span>}
+                    </div>
+                    {config.notes[gpu] && (
+                      <div className="mfig-muted" style={{ fontSize: 12.5, marginTop: 10 }}>{config.notes[gpu]}</div>
+                    )}
+                  </div>
                 ))}
-                {!nodes.length && <span className="mfig-muted" style={{ fontSize: 12.5 }}>unused</span>}
               </div>
-              {config.notes[gpu] && (
-                <div className="mfig-muted" style={{ fontSize: 12.5, marginTop: 10 }}>{config.notes[gpu]}</div>
-              )}
+              <div style={{ marginTop: 18, flex: 1, display: "flex", flexDirection: "column" }}>
+                <div className="mfig-muted mfig-mono" style={{ fontSize: 12, marginBottom: 6 }}>node_groups in configs/{config.file}</div>
+                <pre
+                  className="mfig-mono"
+                  style={{
+                    margin: 0,
+                    padding: "10px 12px",
+                    border: "1px solid var(--fig-rule)",
+                    borderRadius: 8,
+                    background: "transparent",
+                    color: "var(--fig-ink)",
+                    fontSize: 12,
+                    lineHeight: 1.55,
+                    overflowX: "auto",
+                    flex: 1,
+                  }}
+                >
+                  {config.yaml.join("\n")}
+                </pre>
+              </div>
             </div>
           ))}
-        </div>
-        <div style={{ marginTop: 18 }}>
-          <div className="mfig-muted mfig-mono" style={{ fontSize: 12, marginBottom: 6 }}>node_groups in configs/{config.file}</div>
-          <pre
-            className="mfig-mono"
-            style={{
-              margin: 0,
-              padding: "10px 12px",
-              border: "1px solid var(--fig-rule)",
-              borderRadius: 8,
-              background: "transparent",
-              color: "var(--fig-ink)",
-              fontSize: 12,
-              lineHeight: 1.55,
-              overflowX: "auto",
-            }}
-          >
-            {config.yaml.join("\n")}
-          </pre>
         </div>
       </div>
       {caption && <figcaption className="mfig-caption">{caption}</figcaption>}
