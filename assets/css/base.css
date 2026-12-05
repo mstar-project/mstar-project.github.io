@@ -125,8 +125,9 @@ html:not([data-theme="bold"]) .theme-toggle .tt-sun, html[data-theme="bold"] .th
 .hero .wrap { padding-top: 64px; padding-bottom: 56px; }
 .hero h1 { color: var(--hero-heading); }
 .hero .lead { color: var(--hero-muted); font-size: 1.1rem; max-width: 46ch; }
-.hero-grid { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 56px; align-items: center; }
-@media (max-width: 1120px){ .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; } .hero-figure { max-width: 600px; } }
+/* the hero and the feature rows share one column split, so every figure starts at the same edge */
+.hero-grid { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: center; }
+@media (max-width: 1000px){ .hero-grid { grid-template-columns: minmax(0, 1fr); gap: 36px; } .hero-figure { max-width: 600px; } }
 .hero-copy { max-width: 560px; }
 .hero-copy h1 { font-size: clamp(2rem, 3.4vw, 2.55rem); }
 .hero-note { margin: 22px 0 0; font-size: .86rem; line-height: 1.6; color: var(--muted); }
@@ -249,12 +250,11 @@ pre .fn  { color: var(--code-fn); }
 .section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 8px 16px; flex-wrap: wrap; margin-bottom: 22px; }
 .section-head h2 { margin: 0; }
 .section-head a { font-weight: 500; font-size: .95rem; }
-.cite-head { margin: 32px 0 10px; font-size: .95rem; }
 pre.cite { margin: 0; font-size: 12.5px; white-space: pre-wrap; }
 pre.cite .bl, pre.cmds .cmd { display: block; }
 pre.cite .bf { padding-left: 18ch; text-indent: -16ch; }
 pre.cmds .cmd { padding-left: 4ch; text-indent: -4ch; }
-.feature { display: grid; grid-template-columns: 330px minmax(0, 1fr); gap: 56px; align-items: start; }
+.feature { display: grid; grid-template-columns: minmax(0, 5fr) minmax(0, 7fr); gap: 56px; align-items: start; }
 .feature-copy h2 { margin-top: 0; }
 .feature-copy p { color: var(--text); }
 .feature-body .mfig-wrap, .feature-body pre:first-child { margin-top: 0; }
