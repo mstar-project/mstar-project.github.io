@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="bold">
+<html lang="en" data-theme="minimal">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
@@ -18,7 +18,7 @@
 <meta property="og:image" content="https://m-star.org/assets/img/fig_system.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script>
-(function(){try{var t=localStorage.getItem('mstar-theme')||'bold';document.documentElement.setAttribute('data-theme',t);}catch(e){}document.documentElement.className+=' js';})();
+(function(){try{var t=localStorage.getItem('mstar-theme-choice')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'bold':'minimal');document.documentElement.setAttribute('data-theme',t);}catch(e){}document.documentElement.className+=' js';})();
 </script>
 <link rel="stylesheet" href="/assets/css/base.css" />
 <link rel="stylesheet" href="/assets/css/theme-minimal.css" />
@@ -31,74 +31,47 @@
 <!-- ===================== top bar ===================== -->
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="M* home"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /></a>
+    <a class="brand" href="/" aria-label="M* home"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /><sup class="tm">&trade;</sup></a>
     <nav class="topnav" aria-label="Main">
       <a href="https://docs.m-star.org/">Docs</a>
       <a href="/blog/">Blog</a>
-      <a href="/models/">Models</a>
+      <a href="https://docs.m-star.org/models">Models</a>
       <a href="/community/" aria-current="page">Community</a>
     </nav>
     <div class="topbar-tools">
       <a class="iconlink" href="https://github.com/mstar-project/mstar" aria-label="M* on GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
       <a class="iconlink" href="https://discord.gg/9J2NgcHGPq" aria-label="M* on Discord" title="Discord"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
-      <span class="theme-toggle" role="group" aria-label="Color theme">
-        <button data-theme-set="minimal" aria-pressed="false">Minimal</button>
-        <button data-theme-set="bold" aria-pressed="true">Bold</button>
-      </span>
+      <div class="theme-toggle" role="group" aria-label="Theme"><button type="button" data-theme-set="minimal" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button><button type="button" data-theme-set="bold" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button type="button" data-theme-set="device" aria-pressed="true" aria-label="Match device" title="Match device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button></div>
     </div>
   </div>
 </header>
 
-<section class="hero page-hero">
-  <div class="wrap">
-    <p class="eyebrow">Community</p>
-    <h1>Build M*<sup class="tm">&trade;</sup> with us</h1>
-    <p class="lead">M* is open source. Ask questions, report bugs, request models, and contribute.</p>
-  </div>
-</section>
-
 <main>
-<section class="section-pad">
+<section class="page-head">
   <div class="wrap narrow">
-    <ul class="cards" id="community-links">
-      <li><a class="cardlink" href="https://discord.gg/9J2NgcHGPq">
-        <h3>Discord</h3>
-        <p>Chat with the team and other M* users, ask questions, and share what you're building.</p>
-        <span class="more">Join the Discord &rarr;</span></a></li>
-      <li><a class="cardlink" href="https://github.com/mstar-project/mstar">
-        <h3>Code on GitHub</h3>
-        <p>The M* source: the runtime, engines, and supported models.</p>
-        <span class="more">mstar-project/mstar &rarr;</span></a></li>
-      <li><a class="cardlink" href="https://github.com/mstar-project/mstar/issues">
-        <h3>Issues</h3>
-        <p>Report a bug, ask a question, or request support for a model.</p>
-        <span class="more">Open an issue &rarr;</span></a></li>
-      <li><a class="cardlink" href="https://github.com/mstar-project/mstar/blob/main/CONTRIBUTING.md">
-        <h3>Contribute</h3>
-        <p>Read the guidelines for contributing to M*.</p>
-        <span class="more">Contributing guide &rarr;</span></a></li>
-      <li><a class="cardlink" href="mailto:info@m-star.org">
-        <h3>Contact</h3>
-        <p>Questions about the project or the paper? Email the team.</p>
-        <span class="more">info@m-star.org &rarr;</span></a></li>
+    <h1>Community</h1>
+    <ul class="linklist">
+      <li><a href="https://discord.gg/9J2NgcHGPq"><span class="ll-title">Discord</span><span class="ll-meta">Questions and chat</span></a></li>
+      <li><a href="https://github.com/mstar-project/mstar"><span class="ll-title">GitHub</span><span class="ll-meta">mstar-project/mstar</span></a></li>
+      <li><a href="https://github.com/mstar-project/mstar/issues"><span class="ll-title">Issues</span><span class="ll-meta">Bugs and model requests</span></a></li>
+      <li><a href="https://github.com/mstar-project/mstar/blob/main/CONTRIBUTING.md"><span class="ll-title">Contributing</span><span class="ll-meta">CONTRIBUTING.md</span></a></li>
+      <li><a href="mailto:info@m-star.org"><span class="ll-title">Email</span><span class="ll-meta">info@m-star.org</span></a></li>
     </ul>
   </div>
 </section>
 </main>
 
-<!-- ===================== footer ===================== -->
 <footer class="foot">
-  <div class="wrap">
-    <div class="small">
-      <span class="brand"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /><sup class="tm">&trade;</sup></span> &mdash; a universal serving system for
-      composite multimodal models.<br />Correspondence: <a href="mailto:info@m-star.org">info@m-star.org</a>
-    </div>
-    <div class="small">
-      <a href="https://arxiv.org/abs/2606.12688">Paper</a> &nbsp;·&nbsp;
-      <a href="https://github.com/mstar-project/mstar">Code</a> &nbsp;·&nbsp;
-      <a href="https://docs.m-star.org/">Docs</a> &nbsp;·&nbsp;
-      <a href="#">Top</a>
-    </div>
+  <div class="wrap foot-row">
+    <a class="brand" href="/" aria-label="M* home"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /><sup class="tm">&trade;</sup></a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="https://docs.m-star.org/">Docs</a>
+      <a href="/blog/">Blog</a>
+      <a href="https://github.com/mstar-project/mstar">GitHub</a>
+      <a href="https://discord.gg/9J2NgcHGPq">Discord</a>
+      <a href="https://arxiv.org/abs/2606.12688">Paper</a>
+      <a href="mailto:info@m-star.org">info@m-star.org</a>
+    </nav>
   </div>
 </footer>
 

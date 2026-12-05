@@ -1,9 +1,9 @@
 <!DOCTYPE html>
-<html lang="en" data-theme="bold">
+<html lang="en" data-theme="minimal">
 <head>
 <meta charset="utf-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1" />
-<title>M* (M-star): A Modular, Extensible, Serving System for Multimodal Models</title>
+<title>M* (M-star): A Modular, Extensible Serving System for Multimodal Models</title>
 <meta name="description" content="M* (M-star) is a universal serving system for composite, any-to-any multimodal models. Models are dataflow graphs; requests are Walks. One runtime serves image, audio, video, and robot-action models at or above the performance of specialized engines." />
 <link rel="canonical" href="https://m-star.org/blog/introducing-m-star/" />
 <link rel="icon" href="/favicon.ico" sizes="32x32" />
@@ -18,43 +18,32 @@
 <meta property="og:image" content="https://m-star.org/assets/img/fig_system.png" />
 <meta name="twitter:card" content="summary_large_image" />
 <script>
-(function(){try{var t=localStorage.getItem('mstar-theme')||'bold';document.documentElement.setAttribute('data-theme',t);}catch(e){}document.documentElement.className+=' js';})();
+(function(){try{var t=localStorage.getItem('mstar-theme-choice')||(window.matchMedia&&matchMedia('(prefers-color-scheme: dark)').matches?'bold':'minimal');document.documentElement.setAttribute('data-theme',t);}catch(e){}document.documentElement.className+=' js';})();
 </script>
 <link rel="stylesheet" href="/assets/css/base.css" />
 <link rel="stylesheet" href="/assets/css/theme-minimal.css" />
 <link rel="stylesheet" href="/assets/css/theme-bold.css" />
-<style>
-  /* placement-diagram GPU badges (uses theme --gpu* vars) */
-  #placediagram .badge-bg { rx: 11; }
-  .node .badge-bg { fill: var(--muted); }
-  .node.g0 .badge-bg { fill: var(--gpu0); }
-  .node.g1 .badge-bg { fill: var(--gpu1); }
-  .node.g2 .badge-bg { fill: var(--gpu2); }
-  .node.g12 .badge-bg { fill: var(--gpu1); }
-  .node text.gpu-badge { fill: #fff; font: 700 11px var(--font-mono); }
-</style>
+<link rel="stylesheet" href="/assets/css/figures.css" />
 <script defer src="/assets/js/theme.js"></script>
 <script defer src="/assets/js/animations.js"></script>
+<script defer src="/assets/js/figures.js"></script>
 </head>
 <body>
 
 <!-- ===================== top bar ===================== -->
 <header class="topbar">
   <div class="wrap">
-    <a class="brand" href="/" aria-label="M* home"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /></a>
+    <a class="brand" href="/" aria-label="M* home"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /><sup class="tm">&trade;</sup></a>
     <nav class="topnav" aria-label="Main">
       <a href="https://docs.m-star.org/">Docs</a>
       <a href="/blog/" aria-current="page">Blog</a>
-      <a href="/models/">Models</a>
+      <a href="https://docs.m-star.org/models">Models</a>
       <a href="/community/">Community</a>
     </nav>
     <div class="topbar-tools">
       <a class="iconlink" href="https://github.com/mstar-project/mstar" aria-label="M* on GitHub" title="GitHub"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M12 .297c-6.63 0-12 5.373-12 12 0 5.303 3.438 9.8 8.205 11.385.6.113.82-.258.82-.577 0-.285-.01-1.04-.015-2.04-3.338.724-4.042-1.61-4.042-1.61C4.422 18.07 3.633 17.7 3.633 17.7c-1.087-.744.084-.729.084-.729 1.205.084 1.838 1.236 1.838 1.236 1.07 1.835 2.809 1.305 3.495.998.108-.776.417-1.305.76-1.605-2.665-.3-5.466-1.332-5.466-5.93 0-1.31.465-2.38 1.235-3.22-.135-.303-.54-1.523.105-3.176 0 0 1.005-.322 3.3 1.23.96-.267 1.98-.399 3-.405 1.02.006 2.04.138 3 .405 2.28-1.552 3.285-1.23 3.285-1.23.645 1.653.24 2.873.12 3.176.765.84 1.23 1.91 1.23 3.22 0 4.61-2.805 5.625-5.475 5.92.42.36.81 1.096.81 2.22 0 1.606-.015 2.896-.015 3.286 0 .315.21.69.825.57C20.565 22.092 24 17.592 24 12.297c0-6.627-5.373-12-12-12"/></svg></a>
       <a class="iconlink" href="https://discord.gg/9J2NgcHGPq" aria-label="M* on Discord" title="Discord"><svg viewBox="0 0 24 24" width="22" height="22" fill="currentColor" aria-hidden="true" focusable="false"><path d="M20.317 4.3698a19.7913 19.7913 0 00-4.8851-1.5152.0741.0741 0 00-.0785.0371c-.211.3753-.4447.8648-.6083 1.2495-1.8447-.2762-3.68-.2762-5.4868 0-.1636-.3933-.4058-.8742-.6177-1.2495a.077.077 0 00-.0785-.037 19.7363 19.7363 0 00-4.8852 1.515.0699.0699 0 00-.0321.0277C.5334 9.0458-.319 13.5799.0992 18.0578a.0824.0824 0 00.0312.0561c2.0528 1.5076 4.0413 2.4228 5.9929 3.0294a.0777.0777 0 00.0842-.0276c.4616-.6304.8731-1.2952 1.226-1.9942a.076.076 0 00-.0416-.1057c-.6528-.2476-1.2743-.5495-1.8722-.8923a.077.077 0 01-.0076-.1277c.1258-.0943.2517-.1923.3718-.2914a.0743.0743 0 01.0776-.0105c3.9278 1.7933 8.18 1.7933 12.0614 0a.0739.0739 0 01.0785.0095c.1202.099.246.1981.3728.2924a.077.077 0 01-.0066.1276 12.2986 12.2986 0 01-1.873.8914.0766.0766 0 00-.0407.1067c.3604.698.7719 1.3628 1.225 1.9932a.076.076 0 00.0842.0286c1.961-.6067 3.9495-1.5219 6.0023-3.0294a.077.077 0 00.0313-.0552c.5004-5.177-.8382-9.6739-3.5485-13.6604a.061.061 0 00-.0312-.0286zM8.02 15.3312c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9555-2.4189 2.157-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.9555 2.4189-2.1569 2.4189zm7.9748 0c-1.1825 0-2.1569-1.0857-2.1569-2.419 0-1.3332.9554-2.4189 2.1569-2.4189 1.2108 0 2.1757 1.0952 2.1568 2.419 0 1.3332-.946 2.4189-2.1568 2.4189Z"/></svg></a>
-      <span class="theme-toggle" role="group" aria-label="Color theme">
-        <button data-theme-set="minimal" aria-pressed="false">Minimal</button>
-        <button data-theme-set="bold" aria-pressed="true">Bold</button>
-      </span>
+      <div class="theme-toggle" role="group" aria-label="Theme"><button type="button" data-theme-set="minimal" aria-pressed="false" aria-label="Light" title="Light"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true" focusable="false"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M4.93 19.07l1.41-1.41M17.66 6.34l1.41-1.41"/></svg></button><button type="button" data-theme-set="bold" aria-pressed="false" aria-label="Dark" title="Dark"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg></button><button type="button" data-theme-set="device" aria-pressed="true" aria-label="Match device" title="Match device"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg></button></div>
     </div>
   </div>
 </header>
@@ -62,7 +51,7 @@
 <section class="hero page-hero">
   <div class="wrap narrow">
     <p class="eyebrow"><a href="/blog/">Blog</a> · June 2026</p>
-    <h1>M*<sup class="tm">&trade;</sup> (M-star): A Modular, Extensible, Serving System for Multimodal Models</h1>
+    <h1>M*<sup class="tm">&trade;</sup> (M-star): A Modular, Extensible Serving System for Multimodal Models</h1>
     <p class="lead" style="max-width:none; margin-bottom:1em">Today's models no longer fit the mold of autoregressive token generation, but the
           systems supporting LLM inference have not kept up. These models have composite architectures best
           captured by dataflow <strong>graphs</strong>. Requests are just <strong>walks</strong> on these
@@ -72,12 +61,10 @@
           maintaining a lower RTF than both on the Qwen3-Omni TTS workload.</p>
     <p class="byline" style="color:var(--hero-heading); font-size:1.02rem; line-height:1.55; margin-bottom:.35em">Atindra Jha, Naomi Sagan, Keisuke Kamahori, Irmak Sivgin, Rohan Sanda, Steven Gao, Mark Horowitz, Luke Zettlemoyer, Olivia Hsu, Jure Leskovec, Baris Kasikci, Stephanie Wang</p>
         <p class="byline" style="margin:0; font-size:.85rem">Stanford&nbsp;University · University&nbsp;of&nbsp;Washington · Carnegie&nbsp;Mellon&nbsp;University</p>
-        <p class="byline" style="margin:.2em 0 0"><a href="mailto:info@m-star.org">info@m-star.org</a></p>
-        <p class="byline" style="margin-top:.15em; color:var(--muted, #777)">June 2026</p>
     <div class="btnrow">
-      <a class="btn btn-primary" href="https://arxiv.org/abs/2606.12688">Read the paper <span class="tag">arXiv</span></a>
-      <a class="btn btn-ghost" href="https://github.com/mstar-project/mstar">Code <span class="tag">GitHub</span></a>
-      <a class="btn btn-ghost" href="https://docs.m-star.org/">Docs <span class="tag">guide</span></a>
+      <a class="btn btn-primary" href="https://arxiv.org/abs/2606.12688">Read the paper</a>
+      <a class="btn btn-ghost" href="https://github.com/mstar-project/mstar">Code</a>
+      <a class="btn btn-ghost" href="https://docs.m-star.org/">Docs</a>
     </div>
   </div>
 </section>
@@ -90,32 +77,30 @@
   <div class="wrap narrow reveal">
     <h2>Inference is no longer a single loop</h2>
     <p>LLM serving systems like vLLM and SGLang are built on one assumption: that inference is a single
-      autoregressive loop &mdash; prefill the prompt, then decode one token at a time until the model stops.
+      autoregressive loop that prefills the prompt, then decodes one token at a time until the model stops.
       The newest multimodal models break that assumption. Five families make it concrete:</p>
     <ul class="chips">
-      <li class="chip"><b>UMMs</b> &mdash; BAGEL</li>
-      <li class="chip"><b>SpeechLMs</b> &mdash; Orpheus</li>
-      <li class="chip"><b>Omni</b> &mdash; Qwen3-Omni</li>
-      <li class="chip"><b>VLAs</b> &mdash; &#960;0.5</li>
-      <li class="chip"><b>World models</b> &mdash; V-JEPA&nbsp;2</li>
+      <li class="chip"><b>UMMs</b>: BAGEL</li>
+      <li class="chip"><b>SpeechLMs</b>: Orpheus</li>
+      <li class="chip"><b>Omni</b>: Qwen3-Omni</li>
+      <li class="chip"><b>VLAs</b>: &#960;0.5</li>
+      <li class="chip"><b>World models</b>: V-JEPA&nbsp;2</li>
     </ul>
-    <p>They are <em>composite</em>: built from structurally distinct components &mdash; vision encoders,
-      transformer backbones, diffusion and flow heads, audio codecs, action and world-model predictors
-      &mdash; wired together in patterns that change with the input. They add <strong>non-AR loops</strong>
+    <p>They are <em>composite</em>: built from structurally distinct components (vision encoders,
+      transformer backbones, diffusion and flow heads, audio codecs, action and world-model predictors), wired together in patterns that change with the input. They add <strong>non-AR loops</strong>
       (diffusion image generation, variable-horizon world-model rollouts), <strong>internal
       parallelism</strong> (the branches of classifier-free guidance; the pipelined Thinker&ndash;Talker of
       an omni model), and <strong>input-dependent paths</strong> (in BAGEL, <em>generating</em> an image and
       <em>understanding</em> one traverse different components of the <em>same</em> model).</p>
     <p>M* serves all of them from a single runtime. On the models we have benchmarked, M* matches or beats
-      the specialized system built for each &mdash; by up to <strong>2.7&#215;</strong> on speech and image
+      the specialized system built for each, by up to <strong>2.7&#215;</strong> on speech and image
       serving, and <strong>12.5&#215;</strong> on world-model rollouts. The rest of this post shows how M*
       works, starting with code.</p>
   </div>
   <div class="wrap narrow reveal">
     <figure>
       <img src="/assets/img/fig_model_arch.png" alt="BAGEL and Qwen3-Omni drawn as component graphs" loading="lazy" />
-      <figcaption><strong>Figure 1.</strong> Two composite architectures as graphs of components &mdash;
-        BAGEL (a UMM: <code>vit_encoder</code>, <code>vae_encoder</code>, an <code>LLM</code> backbone,
+      <figcaption><strong>Figure 1.</strong> Two composite architectures as graphs of components: BAGEL (a UMM: <code>vit_encoder</code>, <code>vae_encoder</code>, an <code>LLM</code> backbone,
         <code>vae_decoder</code>) and Qwen3-Omni (an omni model: <code>Thinker</code>, <code>Talker</code>,
         <code>Code2Wav</code>). Structurally diverse; each is naturally a graph.</figcaption>
     </figure>
@@ -135,10 +120,9 @@
     <p><strong>vLLM and SGLang</strong> are superb at autoregressive text, but they are
       <strong>modality-locked</strong>: built for text generation, with image (and even text) inputs
       supported only as prefill-time encoder add-ons, and a single decode loop whose output is always text.
-      There is no first-class way to compose heterogeneous components into loops and parallel branches
-      &mdash; no CFG fan-out &mdash; and no cross-component streaming. <strong>vLLM-Omni and
+      There is no first-class way to compose heterogeneous components into loops and parallel branches (no CFG fan-out), and no cross-component streaming. <strong>vLLM-Omni and
       SGLang-Omni</strong> go further, modeling a request as a flat pipeline of stages wired by explicit
-      data-transfer functions &mdash; enough for a Thinker&ndash;Talker&ndash;codec chain. But iteration
+      data-transfer functions. That is enough for a Thinker&ndash;Talker&ndash;codec chain. But iteration
       stays inside a single stage and stages cannot be composed in parallel, so patterns such as diffusion
       loops or classifier-free guidance (CFG) fan-out must be added per-model as glue code. In vLLM-Omni,
       for instance, BAGEL's CFG runs through a bespoke plugin built on <code>torch.distributed</code>.</p>
@@ -170,16 +154,15 @@
     <p>In M*, a model is declared as a graph of model-component <strong>nodes</strong> connected by tensor
       <strong>edges</strong>, plus a set of named <strong>Walks</strong>. Each Walk is a labeled subgraph for
       one phase of behavior. A request is a <em>series of Walks</em>, chosen by a small state machine the
-      model author writes. The author provides only the graph and the Walks. Everything physical &mdash;
-      placement, scheduling, batching, tensor transport, streaming &mdash; is the runtime's job.</p>
+      model author writes. The author provides only the graph and the Walks. Everything physical (placement, scheduling, batching, tensor transport, streaming) is the runtime's job.</p>
     <figure>
       <img src="/assets/img/fig_bagel_example.png" alt="BAGEL as nodes and Walks" loading="lazy" />
       <figcaption><strong>Figure 2.</strong> BAGEL in M*: its components as graph nodes (four core, plus
         <code>combine_cfg</code> and two extra <code>LLM</code> views when CFG runs in parallel), and the
         Walks a request strings together.</figcaption>
     </figure>
-    <p>For example, BAGEL has four core components &mdash; <code>vit_encoder</code>, <code>vae_encoder</code>,
-      the <code>LLM</code>, and <code>vae_decoder</code> &mdash; and a handful of Walks. The state machine
+    <p>For example, BAGEL has four core components (<code>vit_encoder</code>, <code>vae_encoder</code>,
+      the <code>LLM</code>, and <code>vae_decoder</code>) and a handful of Walks. The state machine
       strings them together differently per request:</p>
     <ul class="chips">
       <li class="chip"><b>Generate an image</b> (text&#8594;image): <code>prefill_text &#8594; image_gen</code></li>
@@ -216,7 +199,7 @@ vae_decoder = <span class="fn">GraphNode</span>(
     ],
 )</pre>
     <p>The graph only names inputs, outputs, and wiring. The compute behind a node is a
-      <code>torch.nn.Module</code> &mdash; the model author implements <code>prepare_inputs</code> and a
+      <code>torch.nn.Module</code>: the model author implements <code>prepare_inputs</code> and a
       pure-tensor <code>forward</code>, and the runtime handles batching, KV caching, CUDA graphs, and
       tensor transport. Here is that Submodule for the <code>vae_decoder</code> node:</p>
 <pre><span class="kw">class</span> <span class="fn">VAEDecoderSubmodule</span>(NodeSubmodule):      <span class="cmt"># NodeSubmodule is a torch.nn.Module</span>
@@ -235,8 +218,7 @@ vae_decoder = <span class="fn">GraphNode</span>(
     <p><strong>Add a loop.</strong> BAGEL generates an image by running flow-matching steps on its
       <code>LLM</code> backbone, then decoding the final latents to pixels. This can be expressed in M* with a
       <code>Loop</code>, which runs its <code>section</code> repeatedly, feeding each step's outputs back as
-      the next step's inputs. When the loop finishes, its <code>outputs</code> route forward &mdash; here, the
-      latents route to the <code>vae_decoder</code> we just built:</p>
+      the next step's inputs. When the loop finishes, its <code>outputs</code> route forward. Here, the latents route to the <code>vae_decoder</code> we just built:</p>
 <pre><span class="kw">from</span> mstar.graph.base <span class="kw">import</span> Sequential, Loop
 
 image_gen = <span class="fn">Sequential</span>([
@@ -260,17 +242,14 @@ image_gen = <span class="fn">Sequential</span>([
       batching and CUDA-graph replay to flow steps exactly as it does to token decode.</p>
     <div class="callout">
       <p class="eyebrow">A node is whatever compute you name</p>
-      <p style="margin:0">BAGEL's diagram splits the model into a backbone, an LM head, a flow head, a time
-        embedder &mdash; yet the code has a single <code>LLM</code> node. That is a design choice for
+      <p style="margin:0">BAGEL's diagram splits the model into a backbone, an LM head, a flow head, a time embedder, yet the code has a single <code>LLM</code> node. That is a design choice for
         performance: BAGEL's flow projection and time embedder are one or two linear layers each and both run
-        on the same hidden states as the backbone, so M* keeps them inside the one <code>LLM</code> node
-        &mdash; splitting them out would add scheduling and input-preparation overhead on the
+        on the same hidden states as the backbone, so M* keeps them inside the one <code>LLM</code> node, since splitting them out would add scheduling and input-preparation overhead on the
         image-generation critical path, with no performance benefit. The ViT and VAE <em>are</em> separate
         nodes, because they genuinely differ in compute and placement needs.</p>
     </div>
 
-    <p><strong>Add parallelism.</strong> Classifier-free guidance (CFG) runs three forward passes per
-      denoising step &mdash; an unconditional pass and two conditioned ones &mdash; and combines them.
+    <p><strong>Add parallelism.</strong> Classifier-free guidance (CFG) runs three forward passes per denoising step (an unconditional pass and two conditioned ones) and combines them.
       Running these in parallel is ideal for minimizing latency. Unfortunately, this kind of pattern is hard
       to capture in the flat stage pipelines used by vLLM-Omni or SGLang-Omni. Because three-way CFG can't be
       natively supported, it requires a bespoke per-model plugin (e.g., a <code>CFGParallelMixin</code> that
@@ -280,26 +259,7 @@ image_gen = <span class="fn">Sequential</span>([
       &ldquo;views&rdquo; that fan into a <code>combine_cfg</code> node and loop. Each branch can sit on its
       own GPU; the runtime places and merges them with no per-model glue code (listing lightly simplified):</p>
 
-    <div class="diagram" aria-label="CFG fan-out animation">
-      <svg id="cfgflow" viewBox="-36 0 796 240" role="img" aria-label="Three CFG branches running in parallel and merging">
-        <defs>
-          <marker id="arrow2" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L7,3 L0,6 Z" fill="var(--edge)"></path>
-          </marker>
-        </defs>
-        <text class="sub" x="40" y="18">Parallel &mdash; one GPU per branch</text>
-        <path class="edge" marker-end="url(#arrow2)" d="M210,47  C 320,47 330,116 416,116"></path>
-        <path class="edge" marker-end="url(#arrow2)" d="M210,116 L 416,116"></path>
-        <path class="edge" marker-end="url(#arrow2)" d="M210,185 C 320,185 330,116 416,116"></path>
-        <path class="edge" style="stroke-dasharray:5 6" d="M492,139 C 260,250 -3,231 -15,195 C -27,159 8,120 40,116" marker-end="url(#arrow2)"></path>
-        <text class="sub" x="250" y="234">latents loop &#215; 50 steps</text>
-        <g class="node n-bb" id="cf-main"><rect x="40" y="24" width="170" height="46" rx="10"></rect><text x="125" y="52" text-anchor="middle">LLM (cond)</text></g>
-        <g class="node n-bb" id="cf-text"><rect x="40" y="93" width="170" height="46" rx="10"></rect><text x="125" y="121" text-anchor="middle">LLM_cfg_text</text></g>
-        <g class="node n-bb" id="cf-img"><rect x="40" y="162" width="170" height="46" rx="10"></rect><text x="125" y="190" text-anchor="middle">LLM_cfg_img</text></g>
-        <g class="node n-dec" id="cf-combine"><rect x="416" y="93" width="160" height="46" rx="10"></rect><text x="496" y="121" text-anchor="middle">combine_cfg</text></g>
-      </svg>
-      <p class="diagram-cap">Three branches fire in parallel each step, then <code>combine_cfg</code> applies the CFG formula + an Euler step and loops the latents back.</p>
-    </div>
+    <div data-figure="cfg" data-props='{"caption":"Each denoising step runs the three branches in parallel. combine_cfg applies the guidance formula and an Euler step, then loops the latents back."}'><figure class="mfig-wrap mfig-cfg mfig-cfg-animate"><div class="mfig"><svg viewBox="0 0 640 214" width="640" style="display:block;max-width:100%;height:auto;margin:0 auto;" role="img" aria-label="Three guidance branches run in parallel, combine_cfg merges them, and the latents loop back each step"><g><path d="M184 37 C 264 37, 250 87, 323 87" stroke="var(--fig-wire)" stroke-width="1.25" fill="none"></path></g><g><path d="M184 87 C 264 87, 250 87, 323 87" stroke="var(--fig-wire)" stroke-width="1.25" fill="none"></path></g><g><path d="M184 137 C 264 137, 250 87, 323 87" stroke="var(--fig-wire)" stroke-width="1.25" fill="none"></path></g><path d="M329 87 L322.5 83.75 L322.5 90.25 Z" fill="var(--fig-wire)"></path><path d="M396 102 V174 Q396 182 388 182 H16 Q8 182 8 174 V45 Q8 37 16 37 H27" stroke="var(--fig-wire)" stroke-width="1.25" fill="none" stroke-dasharray="5 3"></path><path d="M8 87 H27" stroke="var(--fig-wire)" stroke-width="1.25" fill="none" stroke-dasharray="5 3"></path><path d="M8 137 H27" stroke="var(--fig-wire)" stroke-width="1.25" fill="none" stroke-dasharray="5 3"></path><g><path d="M33 37 L26.5 33.75 L26.5 40.25 Z" fill="var(--fig-wire)"></path></g><g><path d="M33 87 L26.5 83.75 L26.5 90.25 Z" fill="var(--fig-wire)"></path></g><g><path d="M33 137 L26.5 133.75 L26.5 140.25 Z" fill="var(--fig-wire)"></path></g><text x="206" y="200" text-anchor="middle" font-size="12" fill="var(--fig-wire)">latents, once per denoising step</text><path d="M462 87 H498" stroke="var(--fig-wire)" stroke-width="1.25" fill="none"></path><path d="M504 87 L497.5 83.75 L497.5 90.25 Z" fill="var(--fig-wire)"></path><text x="512" y="91.2" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-muted)">vae_decoder</text><text x="512" y="109" font-size="11.5" fill="var(--fig-muted)">after the last step</text><g><g class="mfig-cfg-branch"><rect x="34" y="22" width="150" height="30" rx="6" fill="var(--fig-llm-tint)" stroke="var(--fig-llm)" stroke-width="1"></rect><text x="109" y="41.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-ink)">LLM</text></g></g><g><g class="mfig-cfg-branch"><rect x="34" y="72" width="150" height="30" rx="6" fill="var(--fig-llm-tint)" stroke="var(--fig-llm)" stroke-width="1"></rect><text x="109" y="91.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-ink)">LLM_cfg_text</text></g></g><g><g class="mfig-cfg-branch"><rect x="34" y="122" width="150" height="30" rx="6" fill="var(--fig-llm-tint)" stroke="var(--fig-llm)" stroke-width="1"></rect><text x="109" y="141.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-ink)">LLM_cfg_img</text></g></g><g class="mfig-cfg-combine"><rect x="330" y="72" width="132" height="30" rx="6" fill="var(--fig-ctl-tint)" stroke="var(--fig-ctl)" stroke-width="1"></rect><text x="396" y="91.2" text-anchor="middle" font-family="ui-monospace, SFMono-Regular, Menlo, Consolas, monospace" font-size="12.5" fill="var(--fig-ink)">combine_cfg</text></g></svg></div><figcaption class="mfig-caption">Each denoising step runs the three branches in parallel. combine_cfg applies the guidance formula and an Euler step, then loops the latents back.</figcaption></figure></div><!-- /figure -->
 
 <pre><span class="kw">from</span> mstar.graph.base <span class="kw">import</span> Parallel
 
@@ -342,53 +302,16 @@ image_gen_cfg = <span class="fn">Sequential</span>([
     </figure>
 
     <p><strong>Placement.</strong> Placement is a small YAML file that maps logical nodes to physical GPU
-      ranks. Nothing in the model code changes when you move components around. Mapping each node to GPU
-      ranks &mdash; disaggregating components, disaggregating prefill from decode, or using tensor-parallel
-      <strong>sharding</strong> &mdash; always uses the same placement API, so you can shard a big Qwen3-Omni
+      ranks. Nothing in the model code changes when you move components around. Mapping each node to GPU ranks (disaggregating components, disaggregating prefill from decode, or using tensor-parallel
+      <strong>sharding</strong>) always uses the same placement API, so you can shard a big Qwen3-Omni
       backbone while disaggregating its encoders and codec elsewhere.</p>
-    <div class="diagram" id="placediagram" aria-label="Placement and sharding toggle">
-      <div class="controls" role="group" aria-label="Placement mode">
-        <button data-mode="colocated" aria-pressed="false">Colocated</button>
-        <button data-mode="disaggregated" aria-pressed="true">Disaggregated</button>
-        <button data-mode="pd" aria-pressed="false">Prefill/decode split</button>
-        <button data-mode="sharded" aria-pressed="false">Sharding &#215; disaggregation</button>
-      </div>
-      <svg viewBox="0 0 760 170" role="img" aria-label="Encoders, backbone, and decoder placed across GPUs">
-        <defs>
-          <marker id="arrow3" markerWidth="9" markerHeight="9" refX="7" refY="3" orient="auto" markerUnits="strokeWidth">
-            <path d="M0,0 L7,3 L0,6 Z" fill="var(--edge)"></path>
-          </marker>
-        </defs>
-        <path class="edge" marker-end="url(#arrow3)" d="M184,99 L300,99"></path>
-        <path class="edge" marker-end="url(#arrow3)" d="M460,99 L576,99"></path>
-        <g class="node n-enc g0" id="pl-enc">
-          <rect x="24" y="60" width="160" height="78" rx="11"></rect>
-          <text x="104" y="90" text-anchor="middle">Encoders</text>
-          <rect class="badge-bg" x="44" y="104" width="120" height="22"></rect>
-          <text class="gpu-badge" id="pl-enc-badge" x="104" y="119" text-anchor="middle">GPU 0</text>
-        </g>
-        <g class="node n-bb g1" id="pl-llm">
-          <rect x="300" y="60" width="160" height="78" rx="11"></rect>
-          <text x="380" y="90" text-anchor="middle">LLM backbone</text>
-          <rect class="badge-bg" x="320" y="104" width="120" height="22"></rect>
-          <text class="gpu-badge" id="pl-llm-badge" x="380" y="119" text-anchor="middle">GPU 1</text>
-        </g>
-        <g class="node n-dec g2" id="pl-dec">
-          <rect x="576" y="60" width="160" height="78" rx="11"></rect>
-          <text x="656" y="90" text-anchor="middle">Decoder</text>
-          <rect class="badge-bg" x="596" y="104" width="120" height="22"></rect>
-          <text class="gpu-badge" id="pl-dec-badge" x="656" y="119" text-anchor="middle">GPU 2</text>
-        </g>
-      </svg>
-      <p class="diagram-cap" id="place-cap">Disaggregated: each component on its own GPU(s) and scaled independently.</p>
-    </div>
+    <div data-figure="placement" data-props='{"caption":"Four BAGEL deployments from the configs directory. Only the YAML differs."}'><figure class="mfig-wrap mfig-placement"><div class="mfig"><div class="mfig-tabs" role="tablist" aria-label="Deployment"><button type="button" role="tab" aria-selected="true">One GPU</button><button type="button" role="tab" aria-selected="false">LLM on its own GPU</button><button type="button" role="tab" aria-selected="false">Prefill and decode disaggregated</button><button type="button" role="tab" aria-selected="false">CFG parallel</button></div><div style="display:grid;grid-template-columns:minmax(0, 1fr);"><div aria-hidden="false" style="grid-area:1 / 1;min-width:0px;visibility:visible;"><div class="mfig-gpus"><div class="mfig-gpu"><span class="mfig-gpu-label">GPU 0</span><div class="mfig-gpu-nodes"><span class="mfig-node" data-role="enc">vit_encoder</span><span class="mfig-node" data-role="enc">vae_encoder</span><span class="mfig-node" data-role="dec">vae_decoder</span><span class="mfig-node" data-role="llm">LLM</span></div></div><div class="mfig-gpu" data-idle><span class="mfig-gpu-label">GPU 1</span><div class="mfig-gpu-nodes"><span class="mfig-muted">idle</span></div></div><div class="mfig-gpu" data-idle><span class="mfig-gpu-label">GPU 2</span><div class="mfig-gpu-nodes"><span class="mfig-muted">idle</span></div></div></div><pre class="mfig-cmd"><code>mstar serve bagel <span class="mfig-nowrap">--config</span> <span class="mfig-nowrap">configs/bagel_single_gpu.yaml</span> <span class="mfig-nowrap">--gpus 0</span></code></pre></div><div aria-hidden="true" style="grid-area:1 / 1;min-width:0px;visibility:hidden;"><div class="mfig-gpus"><div class="mfig-gpu"><span class="mfig-gpu-label">GPU 0</span><div class="mfig-gpu-nodes"><span class="mfig-node" data-role="enc">vit_encoder</span><span class="mfig-node" data-role="enc">vae_encoder</span><span class="mfig-node" data-role="dec">vae_decoder</span></div></div><div class="mfig-gpu"><span class="mfig-gpu-label">GPU 1</span><div class="mfig-gpu-nodes"><span class="mfig-node" data-role="llm">LLM</span></div></div><div class="mfig-gpu" data-idle><span class="mfig-gpu-label">GPU 2</span><div class="mfig-gpu-nodes"><span class="mfig-muted">idle</span></div></div></div><pre class="mfig-cmd"><code>mstar serve bagel <span class="mfig-nowrap">--config</span> <span class="mfig-nowrap">configs/bagel.yaml</span> <span class="mfig-nowrap">--gpus 0,1</span></code></pre></div><div aria-hidden="true" style="grid-area:1 / 1;min-width:0px;visibility:hidden;"><div class="mfig-gpus"><div class="mfig-gpu"><span class="mfig-gpu-label">GPU 0</span><div class="mfig-gpu-nodes"><span class="mfig-node" data-role="enc">vit_encoder</span><span class="mfig-node" data-role="enc">vae_encoder</span><span class="mfig-node" data-role="dec">vae_decoder</span><span class="mfig-node" data-role="llm">LLM</span><span class="mfig-muted mfig-gpu-note">prefill</span></div></div><div class="mfig-gpu"><span class="mfig-gpu-label">GPU 1</span><div class="mfig-gpu-nodes"><span class="mfig-node" data-role="llm">LLM</span><span class="mfig-muted mfig-gpu-note">decode and denoise</span></div></div><div class="mfig-gpu" data-idle><span class="mfig-gpu-label">GPU 2</span><div class="mfig-gpu-nodes"><span class="mfig-muted">idle</span></div></div></div><pre class="mfig-cmd"><code>mstar serve bagel <span class="mfig-nowrap">--config</span> <span class="mfig-nowrap">configs/bagel_pd_disaggregated.yaml</span> <span class="mfig-nowrap">--gpus 0,1</span></code></pre></div><div aria-hidden="true" style="grid-area:1 / 1;min-width:0px;visibility:hidden;"><div class="mfig-gpus"><div class="mfig-gpu"><span class="mfig-gpu-label">GPU 0</span><div class="mfig-gpu-nodes"><span class="mfig-node" data-role="enc">vit_encoder</span><span class="mfig-node" data-role="enc">vae_encoder</span><span class="mfig-node" data-role="dec">vae_decoder</span><span class="mfig-node" data-role="llm">LLM</span><span class="mfig-node" data-role="ctl">combine_cfg</span></div></div><div class="mfig-gpu"><span class="mfig-gpu-label">GPU 1</span><div class="mfig-gpu-nodes"><span class="mfig-node" data-role="llm">LLM_cfg_text</span><span class="mfig-muted mfig-gpu-note">text guidance</span></div></div><div class="mfig-gpu"><span class="mfig-gpu-label">GPU 2</span><div class="mfig-gpu-nodes"><span class="mfig-node" data-role="llm">LLM_cfg_img</span><span class="mfig-muted mfig-gpu-note">image guidance</span></div></div></div><pre class="mfig-cmd"><code>mstar serve bagel <span class="mfig-nowrap">--config</span> <span class="mfig-nowrap">configs/bagel_cfg_parallel.yaml</span> <span class="mfig-nowrap">--gpus 0,1,2</span></code></pre></div></div></div><figcaption class="mfig-caption">Four BAGEL deployments from the configs directory. Only the YAML differs.</figcaption></figure></div><!-- /figure -->
     <p>As an example, the <em>same</em> BAGEL graph runs on one GPU:</p>
 <pre><span class="cmt"># Single GPU: everything colocated</span>
 <span class="kw">model</span>: <span class="str">"bagel"</span>
 <span class="kw">node_groups</span>:
   - { node_names: [vit_encoder, vae_encoder, vae_decoder, LLM], ranks: [0] }</pre>
-    <p>...or fans the three CFG branches across three GPUs &mdash; active only during image generation
-      &mdash; by editing the same file:</p>
+    <p>...or fans the three CFG branches across three GPUs (active only during image generation) by editing the same file:</p>
 <pre><span class="cmt"># Three GPUs: CFG branches on their own ranks, only during image_gen_cfg</span>
 <span class="kw">model</span>: <span class="str">"bagel"</span>
 <span class="kw">node_groups</span>:
@@ -396,8 +319,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
   - { node_names: [LLM, combine_cfg], ranks: [0] }
   - { node_names: [LLM_cfg_text], ranks: [1], graph_walks: [image_gen_cfg] }
   - { node_names: [LLM_cfg_img],  ranks: [2], graph_walks: [image_gen_cfg] }</pre>
-    <p>The <code>graph_walks</code> key lets you place a node differently <em>per Walk</em> &mdash; for
-      example, prefill for a node can happen on one GPU while decode happens on another.</p>
+    <p>The <code>graph_walks</code> key lets you place a node differently <em>per Walk</em>. For example, prefill for a node can happen on one GPU while decode happens on another.</p>
 
     <h3>Streaming, by example: Qwen3-Omni</h3>
     <p>Some components have to overlap in time. Qwen3-Omni speaks by pipelining three components: a
@@ -407,8 +329,8 @@ image_gen_cfg = <span class="fn">Sequential</span>([
       Thinker streams one hidden state at a time to the Talker, and the Talker streams codec frames to
       Code2Wav.</p>
     <p>In M*, streaming is a first-class edge type: the producer just marks an output as streaming to a
-      downstream partition, and a <strong>chunk policy</strong> &mdash; declared once in the model's topology
-      and matched to the edge by name &mdash; decides how the consumer reassembles the stream:</p>
+      downstream partition, and a <strong>chunk policy</strong>, declared once in the model's topology
+      and matched to the edge by name, decides how the consumer reassembles the stream:</p>
 <pre><span class="kw">from</span> mstar.streaming.topology <span class="kw">import</span> Connection, PartitionTopology, StreamingGraphEdge
 <span class="kw">from</span> mstar.streaming.chunk_policy <span class="kw">import</span> FixedChunkPolicy, LeftContextChunkPolicy
 
@@ -435,8 +357,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
       <code>LeftContextChunkPolicy</code> hands Code2Wav 25-frame chunks plus 25 frames of left context to
       warm up its causal convolutions. The Talker runs as an autoregressive <code>Loop</code>; Code2Wav is
       re-triggered per chunk. The result is three components on three GPUs, overlapping in time, emitting
-      audio incrementally. The same small set of chunk policies &mdash; fixed, sliding-window, left-context
-      &mdash; covers every streaming edge in our models (Orpheus's SNAC decoder uses the sliding-window one),
+      audio incrementally. The same small set of chunk policies (fixed, sliding-window, left-context) covers every streaming edge in our models (Orpheus's SNAC decoder uses the sliding-window one),
       instead of bespoke per-model streaming code.</p>
   </div>
 </section>
@@ -451,11 +372,10 @@ image_gen_cfg = <span class="fn">Sequential</span>([
     <ul class="features">
       <li><h4>Modality-aware scheduling</h4><p>Run <span class="k">only the components a request needs</span>.
         A Walk names exactly which parts of the model participate, so text-only responses bypass
-        image-generation paths &mdash; and these optimizations emerge from the model executor itself, not
+        image-generation paths, and these optimizations emerge from the model executor itself, not
         model-specific scheduling logic.</p></li>
       <li><h4>Reusable systems optimizations</h4><p>Execution stages share a common interface, so paged
-        attention, FlashInfer kernels, <code>torch.compile</code>, and CUDA Graphs apply across diverse
-        components &mdash; from LLM decoding to diffusion transformers and speech modules &mdash; with no
+        attention, FlashInfer kernels, <code>torch.compile</code>, and CUDA Graphs apply across diverse components, from LLM decoding to diffusion transformers and speech modules, with no
         bespoke integration per model.</p></li>
       <li><h4>Flexible parallelism</h4><p>Express parallelism <em>within a graph stage</em> with
         <code>Parallel</code> (e.g. the three CFG branches); the runtime executes all instances of
@@ -464,10 +384,9 @@ image_gen_cfg = <span class="fn">Sequential</span>([
         prefill/decode/flow split, independent scaling, transparent multiplexing, and tensor-parallel
         <strong>sharding</strong> of one large component across GPUs.</p></li>
       <li><h4>Loops are first-class</h4><p>Continuous batching and CUDA-graph replay apply to any loop, so
-        diffusion steps, world-model rollouts, and token decode all ride the same machinery &mdash; and a
-        rollout's KV cache persists across steps instead of being recomputed.</p></li>
+        diffusion steps, world-model rollouts, and token decode all ride the same machinery, and a rollout's KV cache persists across steps instead of being recomputed.</p></li>
       <li><h4>Streaming is first-class</h4><p>One small set of chunk policies covers every streaming edge,
-        regardless of placement &mdash; and connections between colocated components incur no communication
+        regardless of placement, and connections between colocated components incur no communication
         overhead.</p></li>
     </ul>
   </div>
@@ -490,8 +409,8 @@ image_gen_cfg = <span class="fn">Sequential</span>([
         encoders, decoders, and audio codecs; all support continuous batching and CUDA-graph replay.</p></li>
       <li><h4>Overlapped scheduling</h4><p>While the current step runs on the GPU, M* prepares the next batch
         and its attention plan on a separate stream, and keeps loops moving by deferring each stop check one
-        iteration. This is implemented generically over the <code>Loop</code> primitive &mdash; not just text
-        or speculative decoding &mdash; so the GPU rarely stalls on CPU scheduling.</p></li>
+        iteration. This is implemented generically over the <code>Loop</code> primitive (not just text
+        or speculative decoding), so the GPU rarely stalls on CPU scheduling.</p></li>
       <li><h4>Sharding &#215; disaggregation</h4><p>Tensor-parallel sharding (parallel linears, vocab-parallel
         embeddings, sharded MoE and KV cache, NCCL collectives) is built in and set with a
         <code>tp_size</code> in the placement file, so one large component doesn't have to fit on one
@@ -511,7 +430,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
 <!-- §6 results -->
 <section class="section-pad" id="results">
   <div class="wrap narrow reveal">
-    <h2>Does it work? &mdash; Matching or beating specialized systems</h2>
+    <h2>Does it work? Matching or beating specialized systems</h2>
     <p>We instantiate M* on five real models and compare against the strongest specialized baseline for
       each.</p>
     <div class="tablewrap card reveal">
@@ -528,7 +447,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
         </tbody>
       </table>
     </div>
-    <p class="codecap">Table 2. Five models, five specialized baselines &mdash; M* matches or beats each. Benchmarks as of June 2026.</p>
+    <p class="codecap">Table 2. Five models, five specialized baselines. M* matches or beats each. Benchmarks as of June 2026.</p>
     <p>The wins come from the abstraction. For image generation and editing (Figure 5), M* runs BAGEL's
       three-way classifier-free guidance as a <code>Parallel</code> block spread across three GPUs, and
       finishes faster than every vLLM-Omni configuration: about 1.3&#215; lower end-to-end latency on
@@ -536,15 +455,14 @@ image_gen_cfg = <span class="fn">Sequential</span>([
       vLLM-Omni's best-tuned single-stage configuration, the editing margin is about 1.2&#215;.</p>
     <div class="callout">
       <p class="eyebrow">What is vLLM-Omni's &ldquo;single-stage&rdquo; config?</p>
-      <p style="margin:0">By default, vLLM-Omni runs BAGEL as two stages &mdash; a Thinker (text and
+      <p style="margin:0">By default, vLLM-Omni runs BAGEL as two stages: a Thinker (text and
         understanding, on vLLM's autoregressive engine) feeding a separate DiT stage for image generation,
-        with the conditioning KV cache shipped between them. The single-stage config collapses the whole
-        model &mdash; LLM, ViT, VAE, and DiT &mdash; into one diffusion process, eliminating that
+        with the conditioning KV cache shipped between them. The single-stage config collapses the whole model (LLM, ViT, VAE, and DiT) into one diffusion process, eliminating that
         cross-stage transfer: it matches the default on text-to-image (where the transferred text
         conditioning is small) but is much faster on editing (where the conditioning includes an encoded
         image). The catch is that text and understanding then run <em>inside the diffusion engine</em>
         rather than vLLM's AR engine, giving up continuous batching, token streaming, and paged-attention
-        KV management &mdash; a whole-model choice that speeds up editing at the expense of the text path.
+        KV management, a whole-model choice that speeds up editing at the expense of the text path.
         M* needs no such bargain: because a Walk names exactly the components a request uses,
         image-generation and understanding requests each execute the right way, with the engine
         optimizations intact.</p>
@@ -621,7 +539,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
     <h2>Coming soon</h2>
     <ul class="roadmap">
       <li><span class="ic">&#43;</span><span><b>More models, coming soon.</b> More omni models
-        (Ming-flash-omni-2.0, Qwen2.5-Omni), world models (Cosmos&nbsp;3), and more VLAs &mdash; among others. Want a
+        (Ming-flash-omni-2.0, Qwen2.5-Omni), world models (Cosmos&nbsp;3), and more VLAs, among others. Want a
         model supported? <a href="mailto:info@m-star.org">Get in touch</a> or
         <a href="https://github.com/mstar-project/mstar/issues">open a GitHub issue</a>.</span></li>
       <li><span class="ic">&#43;</span><span><b>More parallelism, everywhere.</b> Tensor-parallel sharding is
@@ -639,7 +557,7 @@ image_gen_cfg = <span class="fn">Sequential</span>([
 <section class="section-pad" id="next">
   <div class="wrap narrow reveal">
     <h2>What's next</h2>
-    <p>The bigger picture the Walk Graph opens up &mdash; three directions we are actively pursuing.</p>
+    <p>The bigger picture the Walk Graph opens up: three directions we are actively pursuing.</p>
     <ul class="roadmap">
       <li><span class="ic">&#8594;</span><span><b>SLO-aware placement and path-aware autoscaling.</b> Search
         automatically for a node-and-Walk &#8594; worker placement that meets an objective (throughput,
@@ -662,27 +580,24 @@ image_gen_cfg = <span class="fn">Sequential</span>([
 <section class="section-pad" id="try">
   <div class="wrap narrow reveal">
     <h2>Try M*</h2>
-    <p>Install with <code>pip install mstar-ai</code>, point it at a model with a placement config, and serve in
-      one command &mdash; see the <a href="https://docs.m-star.org/quickstart">quickstart</a>. Install links and
+    <p>Install with <code>pip install mstar-ai</code>, point it at a model with a placement config, and serve in one command (see the <a href="https://docs.m-star.org/quickstart">quickstart</a>). Install links and
       the citation are in <a href="/#start">Get the code</a>.</p>
   </div>
 </section>
 
 </main>
 
-<!-- ===================== footer ===================== -->
 <footer class="foot">
-  <div class="wrap">
-    <div class="small">
-      <span class="brand"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /><sup class="tm">&trade;</sup></span> &mdash; a universal serving system for
-      composite multimodal models.<br />Correspondence: <a href="mailto:info@m-star.org">info@m-star.org</a>
-    </div>
-    <div class="small">
-      <a href="https://arxiv.org/abs/2606.12688">Paper</a> &nbsp;·&nbsp;
-      <a href="https://github.com/mstar-project/mstar">Code</a> &nbsp;·&nbsp;
-      <a href="https://docs.m-star.org/">Docs</a> &nbsp;·&nbsp;
-      <a href="#">Top</a>
-    </div>
+  <div class="wrap foot-row">
+    <a class="brand" href="/" aria-label="M* home"><img class="logo logo-light" src="/assets/img/mstar-logo-primary.svg" alt="M*" width="88" height="30" /><img class="logo logo-dark" src="/assets/img/mstar-logo-reversed.svg" alt="M*" width="88" height="30" /><sup class="tm">&trade;</sup></a>
+    <nav class="foot-links" aria-label="Footer">
+      <a href="https://docs.m-star.org/">Docs</a>
+      <a href="/blog/">Blog</a>
+      <a href="https://github.com/mstar-project/mstar">GitHub</a>
+      <a href="https://discord.gg/9J2NgcHGPq">Discord</a>
+      <a href="https://arxiv.org/abs/2606.12688">Paper</a>
+      <a href="mailto:info@m-star.org">info@m-star.org</a>
+    </nav>
   </div>
 </footer>
 

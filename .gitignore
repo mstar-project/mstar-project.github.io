@@ -11,3 +11,4 @@ Thumbs.db
 DEPLOY_NOTES.md
 INTERNAL*.md
 *.local.md
+figures/node_modules/
