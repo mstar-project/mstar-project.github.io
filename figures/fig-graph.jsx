@@ -20,7 +20,7 @@ const REQUESTS = [
   {
     key: "question",
     label: "Image question",
-    on: ["imgIn", "forkL", "vit", "vit2llm", "textIn", "llm", "textOut"],
+    on: ["imgIn", "forkL", "vit", "vit2llm", "textIn", "llm", "loop", "textOut"],
     walks: [
       { name: "prefill_vit", parts: ["imgIn", "forkL", "vit", "vit2llm"] },
       { name: "prefill_text", parts: ["textIn"] },
@@ -31,7 +31,7 @@ const REQUESTS = [
   {
     key: "generation",
     label: "Image generation",
-    on: ["textIn", "llm", "llm2dec", "dec", "imgOut"],
+    on: ["textIn", "llm", "loop", "llm2dec", "dec", "imgOut"],
     walks: [
       { name: "prefill_text", parts: ["textIn"] },
       { name: "image_gen", loop: "once per step", parts: ["loop", "llm2dec", "dec", "imgOut"] },
